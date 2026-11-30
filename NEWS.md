@@ -1,3 +1,9 @@
+# chronicle.reports (development version)
+
+* Extended the `usage` report to include the servers running each day (a min-to-max band and a median per product ID), counted from Chronicle's heartbeats. Each product's servers card only appears when there is heartbeat data for it. This daily server count is included in the downloadable JSON file as well.
+* `chronicle_usage_data()` now returns a `servers` table alongside the monthly summaries.
+* `chronicle_sample_data()` now includes Connect and Workbench heartbeats (with an outage, a brief extra server and a churn day) for the servers chart.
+
 # chronicle.reports 1.2.0
 
 * Added the `usage` report, which shows monthly active users, content hits, content deployments and sessions started for the last 12 months, with every product ID as its own series. A download button exports the monthly counts as a small JSON file with no user or content details. `chronicle_usage_data()`, `chronicle_usage_to_json()` and `chronicle_usage_from_json()` build the report's data and read and write that file.
