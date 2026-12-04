@@ -1,0 +1,117 @@
+/* Posit brand styling for the usage report.
+   Every value comes from posit-tokens.css, which is loaded before this file.
+   Only the upright fonts are shipped in fonts/, as the report sets no italics.
+   Open Sans is trimmed to the weights the brand uses (300 to 700) at normal
+   width, with every glyph kept, which holds it under the 500 KB file limit:
+   fonttools varLib.instancer OpenSans.ttf wdth=100 wght=300:700 */
+
+body {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-regular);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-primary);
+  background: var(--surface-page);
+}
+
+/* The logo sits alone, clear of the title, with more than half the symbol's
+   height free on every side */
+.usage-logo {
+  display: block;
+  height: 32px;
+  width: auto;
+  margin: var(--space-6) 0 var(--space-8);
+}
+
+/* Headlines are Light, sentence case, flush left */
+.usage-title,
+.usage-section {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--lh-heading);
+  color: var(--text-primary);
+}
+
+.usage-title {
+  font-size: var(--fs-h2);
+  margin: 0 0 var(--space-2);
+}
+
+.usage-section {
+  font-size: var(--fs-h3);
+  margin: var(--space-10) 0 var(--space-4);
+}
+
+.usage-intro {
+  max-width: 60ch;
+}
+
+.text-muted {
+  color: var(--text-body) !important;
+}
+
+/* Cards: white, 12px radius, hairline blue-tinted border, soft cool shadow */
+.card,
+.bslib-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.card > .card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--divider);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  font-weight: var(--weight-bold);
+  color: var(--text-subhead);
+}
+
+/* Primary button: Posit Blue, 4px radius, uppercase Source Code Pro label */
+.btn-primary {
+  --bs-btn-bg: var(--action-primary);
+  --bs-btn-border-color: var(--action-primary);
+  --bs-btn-hover-bg: var(--action-primary-hover);
+  --bs-btn-hover-border-color: var(--action-primary-hover);
+  --bs-btn-active-bg: var(--action-primary-active);
+  --bs-btn-active-border-color: var(--action-primary-active);
+  --bs-btn-color: var(--white);
+  --bs-btn-hover-color: var(--white);
+  --bs-btn-active-color: var(--white);
+  font-family: var(--font-mono);
+  font-weight: var(--weight-regular);
+  font-size: var(--fs-body-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-button);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-5);
+  transition: background var(--dur-base) var(--ease-out);
+}
+
+/* Radio buttons. Shiny's radioButtons() gives its inputs no class, so they
+   are matched through their group, specifically enough to win over the
+   theme's own radio rules. */
+.shiny-input-radiogroup .shiny-options-group input[type="radio"] {
+  border-color: var(--gray-300);
+}
+
+.shiny-input-radiogroup .shiny-options-group input[type="radio"]:checked {
+  background-color: var(--action-primary);
+  border-color: var(--action-primary);
+}
+
+/* A focus ring that reaches 3:1 against white: the translucent --focus-ring
+   token alone does not */
+.btn:focus-visible,
+.shiny-input-radiogroup .shiny-options-group input[type="radio"]:focus-visible,
+.bslib-full-screen-enter:focus-visible {
+  outline: 3px solid var(--blue-vibrant);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* "No data" notes */
+.shiny-output-error-validation {
+  color: var(--text-body);
+}
