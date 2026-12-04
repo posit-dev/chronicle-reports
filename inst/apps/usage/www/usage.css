@@ -89,12 +89,14 @@ body {
   transition: background var(--dur-base) var(--ease-out);
 }
 
-/* Radio buttons */
-.form-check-input {
+/* Radio buttons. Shiny's radioButtons() gives its inputs no class, so they
+   are matched through their group, specifically enough to win over the
+   theme's own radio rules. */
+.shiny-input-radiogroup .shiny-options-group input[type="radio"] {
   border-color: var(--gray-300);
 }
 
-.form-check-input:checked {
+.shiny-input-radiogroup .shiny-options-group input[type="radio"]:checked {
   background-color: var(--action-primary);
   border-color: var(--action-primary);
 }
@@ -102,7 +104,7 @@ body {
 /* A focus ring that reaches 3:1 against white: the translucent --focus-ring
    token alone does not */
 .btn:focus-visible,
-.form-check-input:focus-visible,
+.shiny-input-radiogroup .shiny-options-group input[type="radio"]:focus-visible,
 .bslib-full-screen-enter:focus-visible {
   outline: 3px solid var(--blue-vibrant);
   outline-offset: 2px;
