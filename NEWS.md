@@ -1,4 +1,4 @@
-# chronicle.reports (development version)
+# chronicle.reports 1.3.0
 
 * Extended the `usage` report to include the servers running each day (a min-to-max band and a median per product ID), counted from Chronicle's heartbeats. Each product's servers card only appears when there is heartbeat data for it. This daily server count is included in the downloadable JSON file as well.
 * `chronicle_usage_data()` now returns a `servers` table alongside the monthly summaries.
