@@ -17,24 +17,33 @@ APP_CONFIG <- list(
   DEFAULT_BASE_PATH = "/var/lib/posit-chronicle/data"
 )
 
-# Brand colors
+# Posit brand values. They mirror www/posit-tokens.css, for the two places that
+# cannot read its CSS variables: the Sass theme and the plotly charts.
 BRAND_COLORS <- list(
-  BLUE = "#447099",
-  GREEN = "#72994E",
-  BURGUNDY = "#9A4665",
-  GRAY = "#404041"
+  BLUE = "#447099", # --posit-blue
+  GRAY = "#404041", # --posit-gray, headlines and primary text
+  GRAY_BODY = "#717171", # --gray-300, body and caption text
+  DIVIDER = "#E2E8EE" # --divider
 )
 
-# Series colors for stacked charts: brand colors first, then lighter tints
+BRAND_FONTS <- list(
+  SANS = c("Open Sans", "system-ui", "Helvetica", "Arial", "sans-serif"),
+  MONO = c("Source Code Pro", "ui-monospace", "Menlo", "Consolas", "monospace")
+)
+
+# Series colors for charts, all from the brand palette: Posit Blue, then the
+# illustration colors (green, burgundy, teal), then gray and two dark steps.
+# Posit Orange comes last, so it only appears on the busiest charts. Each color
+# is at least 3:1 against the white chart background.
 SERIES_COLORS <- c(
-  "#447099",
-  "#72994E",
-  "#9A4665",
-  "#7a7a7b",
-  "#8fb0cf",
-  "#a9c58b",
-  "#c795a9",
-  "#b5b5b6"
+  "#447099", # --posit-blue
+  "#72994E", # --green
+  "#9A4665", # --burgundy
+  "#419599", # --teal
+  "#717171", # --gray-300
+  "#22384C", # --blue-500
+  "#763218", # --orange-dark-2
+  "#EE6331" # --posit-orange
 )
 
 # Name of the series that holds the groups folded away to limit the colors
@@ -196,9 +205,30 @@ usage_panel_height <- function(series, minimum = 340) {
 # Chart helpers
 # ==============================================
 
-usage_axis_layout <- function(p, labels, y_title) {
+# Chart type in Open Sans and Posit Gray, with hairline grid lines. Labels stay
+# gray whatever color their series is.
+usage_brand_layout <- function(p) {
+  font <- list(
+    family = paste(BRAND_FONTS$SANS, collapse = ", "),
+    color = BRAND_COLORS$GRAY
+  )
+  axis <- list(
+    gridcolor = BRAND_COLORS$DIVIDER,
+    zerolinecolor = BRAND_COLORS$DIVIDER,
+    linecolor = BRAND_COLORS$DIVIDER
+  )
   plotly::layout(
     p,
+    font = font,
+    hoverlabel = list(font = list(family = font$family)),
+    xaxis = axis,
+    yaxis = axis
+  )
+}
+
+usage_axis_layout <- function(p, labels, y_title) {
+  plotly::layout(
+    usage_brand_layout(p),
     xaxis = list(
       title = "",
       categoryorder = "array",
@@ -283,6 +313,7 @@ usage_stacked_chart <- function(
     titleY = TRUE,
     margin = 0.04
   ) |>
+    usage_brand_layout() |>
     plotly::layout(
       barmode = "stack",
       legend = list(orientation = "h", y = -0.15)
@@ -351,6 +382,7 @@ usage_servers_chart <- function(
         line = list(color = BRAND_COLORS$BLUE),
         marker = if (markers) list(color = BRAND_COLORS$BLUE)
       ) |>
+      usage_brand_layout() |>
       plotly::layout(
         xaxis = list(
           title = "",
@@ -375,6 +407,7 @@ usage_servers_chart <- function(
     titleY = TRUE,
     margin = 0.04
   ) |>
+    usage_brand_layout() |>
     plotly::layout(legend = list(orientation = "h", y = -0.15))
 }
 
@@ -410,14 +443,42 @@ plot_container <- function(output_id, height) {
   plotly::plotlyOutput(output_id, height = paste0(height, "px"))
 }
 
+# The Bootstrap theme in Posit brand values. The fonts are served from www/ by
+# posit-tokens.css, so nothing is fetched from the web.
+usage_theme <- function() {
+  bslib::bs_theme(
+    version = 5,
+    primary = BRAND_COLORS$BLUE,
+    secondary = BRAND_COLORS$GRAY_BODY,
+    base_font = do.call(bslib::font_collection, as.list(BRAND_FONTS$SANS)),
+    heading_font = do.call(bslib::font_collection, as.list(BRAND_FONTS$SANS)),
+    code_font = do.call(bslib::font_collection, as.list(BRAND_FONTS$MONO)),
+    "body-color" = BRAND_COLORS$GRAY,
+    "headings-color" = BRAND_COLORS$GRAY,
+    "headings-font-weight" = 300,
+    "link-color" = BRAND_COLORS$BLUE
+  )
+}
+
 ui <- bslib::page_fluid(
-  theme = bslib::bs_theme(version = 5),
+  theme = usage_theme(),
+  title = "Posit usage report",
+  lang = "en",
+  tags$head(
+    tags$link(rel = "stylesheet", href = "posit-tokens.css"),
+    tags$link(rel = "stylesheet", href = "usage.css")
+  ),
+  img(
+    src = "posit-horiz-full-color.png",
+    alt = "Posit",
+    class = "usage-logo"
+  ),
   div(
-    class = "d-flex justify-content-between align-items-start flex-wrap gap-3 my-3",
+    class = "d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3",
     div(
-      h3("Posit Usage Report", class = "mb-1"),
+      h1("Posit usage report", class = "usage-title"),
       p(
-        class = "text-muted mb-0",
+        class = "usage-intro text-muted mb-0",
         "Monthly usage for each licensed product. Each product ID is one series. ",
         "Counts are calendar months, and * marks the month still in progress."
       )
@@ -426,52 +487,45 @@ ui <- bslib::page_fluid(
       downloadButton(
         "download_data",
         "Download data (JSON)",
-        class = "btn-outline-primary"
+        class = "btn-primary"
       ),
       uiOutput("download_caption")
     )
   ),
-  h4("Posit Connect"),
-  bslib::layout_columns(
-    col_widths = c(6, 6),
-    chart_card("Active users", "connect_active_users"),
-    chart_card(
-      "Content hits",
-      "content_hits",
-      controls = radioButtons(
-        "hits_group",
-        NULL,
-        choices = c(
-          "Authenticated vs anonymous" = "authenticated",
-          "Content type" = "app_mode"
-        ),
-        inline = TRUE
-      )
+  # Cards are stacked full width: their heights follow the number of product
+  # IDs, so cards placed side by side would not line up.
+  h2("Posit Connect", class = "usage-section"),
+  chart_card("Active users", "connect_active_users"),
+  chart_card(
+    "Content hits",
+    "content_hits",
+    controls = radioButtons(
+      "hits_group",
+      NULL,
+      choices = c(
+        "Authenticated vs anonymous" = "authenticated",
+        "Content type" = "app_mode"
+      ),
+      inline = TRUE
     )
   ),
-  bslib::layout_columns(
-    col_widths = 6,
-    chart_card(
-      "Content deployments",
-      "content_deployments",
-      controls = radioButtons(
-        "deployments_metric",
-        NULL,
-        choices = c(
-          "All deployments, including redeploys" = "deployments",
-          "Unique content items deployed" = "unique_content"
-        ),
-        inline = TRUE
-      )
+  chart_card(
+    "Content deployments",
+    "content_deployments",
+    controls = radioButtons(
+      "deployments_metric",
+      NULL,
+      choices = c(
+        "All deployments, including redeploys" = "deployments",
+        "Unique content items deployed" = "unique_content"
+      ),
+      inline = TRUE
     )
   ),
   uiOutput("connect_servers_card"),
-  h4("Posit Workbench"),
-  bslib::layout_columns(
-    col_widths = c(6, 6),
-    chart_card("Active users", "workbench_active_users"),
-    chart_card("Sessions started", "sessions")
-  ),
+  h2("Posit Workbench", class = "usage-section"),
+  chart_card("Active users", "workbench_active_users"),
+  chart_card("Sessions started", "sessions"),
   uiOutput("workbench_servers_card")
 )
 
@@ -592,13 +646,10 @@ server <- function(input, output, session) {
       product <- product
       output[[paste0(product, "_servers_card")]] <- renderUI({
         if (usage_has_servers(tables(), product)) {
-          bslib::layout_columns(
-            col_widths = 6,
-            chart_card(
-              "Servers running",
-              paste0(product, "_servers"),
-              caption = SERVERS_CAPTION
-            )
+          chart_card(
+            "Servers running",
+            paste0(product, "_servers"),
+            caption = SERVERS_CAPTION
           )
         }
       })
