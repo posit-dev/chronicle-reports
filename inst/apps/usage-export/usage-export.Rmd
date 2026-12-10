@@ -1,0 +1,33 @@
+---
+title: "Chronicle Usage Export"
+output:
+  html_document:
+    mathjax: null
+---
+
+```{r export, include=FALSE}
+tables <- chronicle.reports::chronicle_usage_data()
+as_of <- attr(tables, "as_of")
+filename <- paste0("chronicle-usage-", as_of, ".json")
+chronicle.reports::chronicle_usage_to_json(tables, filename)
+
+rmarkdown::output_metadata$set(
+  rsc_email_attachments = list(filename),
+  rsc_email_suppress_report_attachment = TRUE
+)
+```
+
+This export contains aggregate usage by product ID for the 12 months ending
+in `r format(as_of, "%B %Y")`. The current month includes data available
+as of `r as_of`. Daily server counts come from Connect and Workbench heartbeats.
+
+<a href="`r filename`" download>Download the JSON export</a>
+
+<details>
+<summary>Inspect the JSON export</summary>
+
+```{r preview, echo=FALSE, comment=NA}
+cat(readLines(filename, encoding = "UTF-8"), sep = "\n")
+```
+
+</details>

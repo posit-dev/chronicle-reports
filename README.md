@@ -202,6 +202,16 @@ chronicle.reports::chronicle_run_app("usage")
 
 The current month is still in progress, so it is marked with an asterisk and will usually look lower than a complete month.
 
+### Schedule a monthly usage export
+
+A Connect administrator can install **Chronicle Usage Export** from **Content → Gallery → Chronicle Reports**. Click **Add** to publish the R Markdown source as its own content item. Each render produces the same aggregate JSON as the Usage Report's download, including the partial current month and the daily server counts.
+
+1. Give the report's Connect run-as account read access to the Chronicle data directory, including its curated and raw data. The default is `/var/lib/posit-chronicle/data`. For another directory or an S3 prefix, set `CHRONICLE_BASE_PATH` in the content's **Vars** panel. For S3, the scheduled process needs credentials that can list the prefix and read its objects.
+2. Open the report and click **Refresh** after changing the data location. Expand **Inspect the JSON export** or click **Download the JSON export** to review the file before choosing whether to share it.
+3. In **Schedule**, turn on **Render on a schedule**, choose **Monthly**, and set the timezone to **UTC**. We recommend running on the **second day of each month** to give Chronicle time to collect the preceding month's data.
+4. To opt in to delivery, enable **Send email after update**, choose the intended recipients, and save the schedule. Connect must have email configured. The owner also receives scheduled mail unless they unsubscribe. Each message attaches only the JSON file shown in the report.
+
+If a pilot recipient is outside Connect, give a regular Connect user viewer access to the report and select them under **Additional recipients**. They can review and forward the JSON themselves. If your mail policy permits automatic forwarding, the mailbox owner or mail administrator can set up an inbox or transport rule scoped to this report and the agreed recipient.
 
 ## Publishing to Posit Connect
 
