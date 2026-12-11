@@ -391,6 +391,15 @@ test_that("usage_servers_chart draws a band and a median line per id", {
   expect_no_match(json, '"dash":"dash"', fixed = TRUE)
   expect_match(json, "Min", fixed = TRUE)
   expect_match(json, "Max", fixed = TRUE)
+  edges <- Filter(function(t) identical(t$name, "Min to max"), chart$x$data)
+  expect_length(edges, 4L)
+  expect_true(all(vapply(
+    edges,
+    function(t) {
+      identical(t$line$color, env$BRAND_COLORS$GRAY_BODY) && t$line$width > 0
+    },
+    logical(1)
+  )))
 })
 
 test_that("usage_servers_chart spans the x_range it is given", {
@@ -456,6 +465,22 @@ servers_rows <- function(products) {
     servers_median = 1
   )
 }
+
+test_that("a one-day export uses the full UTC day for the server chart", {
+  env <- source_usage_app()
+  day <- as.Date("2026-11-01")
+  tables <- usage_empty_tables(rep(day, 2))
+  tables$servers <- servers_rows("connect")
+  attr(tables, "as_of") <- day + 1
+  file <- withr::local_tempfile(fileext = ".json")
+  chronicle_usage_to_json(tables, file)
+  withr::local_envvar(c(CHRONICLE_USAGE_FILE = file))
+  shiny::testServer(env$server, {
+    axis <- jsonlite::fromJSON(output$connect_servers)$x$layout$xaxis
+    expect_equal(axis$range, c("2026-11-01", "2026-11-02"))
+    expect_equal(axis$tickvals, "2026-11-01")
+  })
+})
 
 test_that("each product panel has its own horizontal heading", {
   env <- source_usage_app()

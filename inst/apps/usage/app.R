@@ -340,9 +340,14 @@ usage_servers_chart <- function(
   y_title = "Servers running",
   x_range = NULL
 ) {
-  x_range <- if (!is.null(x_range)) as.character(as.Date(x_range))
+  dates <- as.Date(x_range)
+  day_tick <- if (length(dates) == 2L && dates[2] == dates[1] + 1) {
+    as.character(dates[1])
+  }
+  x_range <- if (length(dates)) as.character(dates)
   product_ids <- sort(unique(series$product_id))
   band_color <- grDevices::adjustcolor(BRAND_COLORS$BLUE, alpha.f = 0.2)
+  band_edge <- list(color = BRAND_COLORS$GRAY_BODY, width = 1.5)
 
   panels <- lapply(seq_along(product_ids), function(i) {
     panel <- series[series$product_id == product_ids[i], ]
@@ -374,7 +379,7 @@ usage_servers_chart <- function(
         yend = ~servers_max,
         name = "Min to max",
         showlegend = i == 1,
-        line = list(color = BRAND_COLORS$BLUE, width = 3)
+        line = list(color = band_edge$color, width = 3)
       )
     } else {
       plot <- plot |>
@@ -383,7 +388,7 @@ usage_servers_chart <- function(
           name = "Min to max",
           legendgroup = "band",
           showlegend = FALSE,
-          line = list(color = "transparent", width = 0)
+          line = band_edge
         ) |>
         plotly::add_lines(
           y = ~servers_min,
@@ -392,7 +397,7 @@ usage_servers_chart <- function(
           showlegend = i == 1,
           fill = "tonexty",
           fillcolor = band_color,
-          line = list(color = "transparent", width = 0)
+          line = band_edge
         )
     }
     plot |>
@@ -412,6 +417,7 @@ usage_servers_chart <- function(
           title = "",
           type = "date",
           range = x_range,
+          tickvals = day_tick,
           fixedrange = TRUE
         ),
         yaxis = list(
@@ -678,8 +684,8 @@ server <- function(input, output, session) {
         paste0(product, "_servers"),
         function() usage_servers_series(tables()$servers, product),
         function(series) {
-          # first day of the window to the last day the chart can show
-          usage_servers_chart(series, x_range = c(months()[1], today() - 1))
+          # The last complete UTC day ends at midnight on the as-of date.
+          usage_servers_chart(series, x_range = c(months()[1], today()))
         },
         stacked = TRUE,
         has_data = function(series) nrow(series) > 0
