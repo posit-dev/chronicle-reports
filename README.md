@@ -204,7 +204,15 @@ The current month is still in progress, so it is marked with an asterisk and wil
 
 ### Schedule a monthly usage export
 
-A Connect administrator can install **Chronicle Usage Export** from **Content → Gallery → Chronicle Reports**. Click **Add** to publish the R Markdown source as its own content item. Each render produces the same aggregate JSON as the Usage Report's download, including the partial current month and the daily server counts.
+Gallery installation requires Posit Connect 2026.08.0 or later with Chronicle enabled. If **Chronicle Reports** is missing from the Gallery, add this feed to your Connect configuration. When configuring feeds, include any default feeds you want to keep. See [Gallery feeds in the Connect Admin Guide](https://docs.posit.co/connect/admin/connect-gallery/#gallery-feeds).
+
+```ini
+[GalleryFeed "chronicle"]
+Name = "Chronicle Reports"
+URL = "https://raw.githubusercontent.com/posit-dev/chronicle-reports/refs/heads/main/extensions.json"
+```
+
+Sign in as a Connect administrator, open **Content → Gallery → Chronicle Reports**, and click **Add** on **Chronicle Usage Export**. Connect publishes the R Markdown source as its own content item. Each render produces the same aggregate JSON as the Usage Report's download, including the partial current month and the daily server counts.
 
 1. Give the report's Connect run-as account read access to the Chronicle data directory, including its curated and raw data. The default is `/var/lib/posit-chronicle/data`. For another directory or an S3 prefix, set `CHRONICLE_BASE_PATH` in the content's **Vars** panel. For S3, the scheduled process needs credentials that can list the prefix and read its objects. The render fails if it cannot find any usage datasets. A readable dataset with no activity in the reporting window produces an empty export.
 2. Open the report and click **Refresh** after changing the data location. Expand **Inspect the JSON export** or click **Download the JSON export** to review the file before choosing whether to share it.

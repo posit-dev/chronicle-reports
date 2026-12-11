@@ -8,7 +8,7 @@
     "tags": [
       "Chronicle reports"
     ],
-    "minimumConnectVersion": "2026.06.0",
+    "minimumConnectVersion": "2026.08.0",
     "requiredFeatures": [
       "Posit Chronicle"
     ],
