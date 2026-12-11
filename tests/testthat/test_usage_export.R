@@ -43,7 +43,8 @@ test_that("export contains only aggregates, with no identifiers", {
   for (guid in c("u1", "u2", "c1", "c2", "w1")) {
     expect_false(grepl(sprintf("\"%s\"", guid), text, fixed = TRUE))
   }
-  expect_lt(file.size(file), 20 * 1024)
+  # The fixture spans nearly a year of daily server summaries for two products.
+  expect_lt(file.size(file), 20 * 1024 + 200 * nrow(tables$servers))
 })
 
 test_that("importing rejects an unknown schema version", {

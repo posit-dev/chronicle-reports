@@ -458,6 +458,11 @@ test_that("usage_servers_chart marks the points of a short series", {
 
   # p1 has a single day, which a line alone does not draw
   expect_equal(modes("Median"), c("lines+markers", "lines"))
+  range <- Filter(function(t) identical(t$name, "Min to max"), chart$x$data)[[
+    1
+  ]]
+  expect_equal(as.numeric(stats::na.omit(range$y)), c(1, 2))
+  expect_equal(range$x[1], range$x[2])
 })
 
 # The servers cards only render when there is heartbeat data for the product

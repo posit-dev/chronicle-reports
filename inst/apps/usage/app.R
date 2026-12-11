@@ -349,29 +349,43 @@ usage_servers_chart <- function(
     markers <- nrow(panel) < 3
     mode <- if (markers) "lines+markers" else "lines"
 
-    plotly::plot_ly(
+    plot <- plotly::plot_ly(
       panel,
       x = ~date,
       legendgroup = "band",
       hoverinfo = "text",
       text = ~hover
-    ) |>
-      plotly::add_lines(
-        y = ~servers_max,
-        name = "Min to max",
-        legendgroup = "band",
-        showlegend = FALSE,
-        line = list(color = "transparent", width = 0)
-      ) |>
-      plotly::add_lines(
+    )
+    if (nrow(panel) == 1L) {
+      plot <- plotly::add_segments(
+        plot,
+        xend = ~date,
         y = ~servers_min,
+        yend = ~servers_max,
         name = "Min to max",
-        legendgroup = "band",
         showlegend = i == 1,
-        fill = "tonexty",
-        fillcolor = band_color,
-        line = list(color = "transparent", width = 0)
-      ) |>
+        line = list(color = BRAND_COLORS$BLUE, width = 3)
+      )
+    } else {
+      plot <- plot |>
+        plotly::add_lines(
+          y = ~servers_max,
+          name = "Min to max",
+          legendgroup = "band",
+          showlegend = FALSE,
+          line = list(color = "transparent", width = 0)
+        ) |>
+        plotly::add_lines(
+          y = ~servers_min,
+          name = "Min to max",
+          legendgroup = "band",
+          showlegend = i == 1,
+          fill = "tonexty",
+          fillcolor = band_color,
+          line = list(color = "transparent", width = 0)
+        )
+    }
+    plot |>
       plotly::add_trace(
         type = "scatter",
         mode = mode,

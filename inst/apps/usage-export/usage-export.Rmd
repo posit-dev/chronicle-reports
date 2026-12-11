@@ -6,7 +6,7 @@ output:
 ---
 
 ```{r export, include=FALSE}
-tables <- chronicle.reports::chronicle_usage_data()
+tables <- chronicle.reports::chronicle_usage_data(require_source = TRUE)
 as_of <- attr(tables, "as_of")
 filename <- paste0("chronicle-usage-", as_of, ".json")
 chronicle.reports::chronicle_usage_to_json(tables, filename)

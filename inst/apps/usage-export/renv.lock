@@ -566,9 +566,11 @@
       ],
       "Suggests": [
         "devtools (>= 2.4.6)",
+        "rmarkdown",
         "shinytest2",
         "testthat (>= 3.0.0)",
-        "tibble (>= 3.3.0)"
+        "tibble (>= 3.3.0)",
+        "xml2"
       ],
       "Encoding": "UTF-8",
       "Roxygen": "list(markdown = TRUE)",
@@ -579,8 +581,8 @@
       "RemoteHost": "api.github.com",
       "RemoteRepo": "chronicle-reports",
       "RemoteUsername": "posit-dev",
-      "RemoteRef": "dev",
-      "RemoteSha": "fe3c740326c60dff539862515595bb0b179fdb70",
+      "RemoteRef": "fc1362aa6fc08f2b64205a962bae720941fb3020",
+      "RemoteSha": "fc1362aa6fc08f2b64205a962bae720941fb3020",
       "NeedsCompilation": "no",
       "Author": "Mark Tucker [aut, cre], Matt Urbina [aut], Tim Margheim [aut], Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
       "Maintainer": "Mark Tucker <mark.tucker@posit.co>"
