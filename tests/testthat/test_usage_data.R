@@ -234,6 +234,36 @@ test_that("a missing heartbeat dataset gives an empty servers table", {
   expect_equal(names(tables$servers), names(usage_empty_tables()$servers))
 })
 
+test_that("retention can leave empty partition directories alongside usable data", {
+  path <- create_usage_fixture(withr::local_tempdir())
+  files <- list.files(
+    path,
+    pattern = "\\.parquet$",
+    recursive = TRUE,
+    full.names = TRUE
+  )
+  workbench_beats <- files[grepl("/workbench/heartbeats/", files, fixed = TRUE)]
+  snapshots <- files[grepl("/connect_contents/", files, fixed = TRUE)]
+  unlink(c(workbench_beats, snapshots))
+
+  read_usage <- function() {
+    suppressMessages(chronicle_usage_data(
+      path,
+      today = USAGE_TEST_TODAY,
+      require_source = TRUE
+    ))
+  }
+  tables <- read_usage()
+  expect_identical(unique(tables$servers$product), "connect")
+  expect_gt(sum(tables$content_hits$hits), 0)
+  expect_identical(unique(tables$content_deployments$app_mode), "unknown")
+
+  unlink(files)
+  expect_error(read_usage(), "No Chronicle usage datasets")
+  writeLines("corrupt", workbench_beats[1])
+  expect_error(read_usage(), "[Pp]arquet")
+})
+
 test_that("an existing heartbeat dataset with no rows in the window is empty", {
   path <- create_usage_fixture()
   on.exit(unlink(path, recursive = TRUE))

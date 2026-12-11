@@ -177,15 +177,27 @@ usage_read_connect_hits <- function(ds, dates) {
   )
 }
 
-#' Load a raw daily dataset, or NULL (with a message) when it is absent
+#' Open an optional usage dataset, or return NULL when it has no input files
 #' @noRd
-usage_open_raw <- function(metric, base_path) {
-  path <- chronicle_path(base_path, metric, "daily")
-  if (!chronicle_dataset_exists(path)) {
-    message("Chronicle dataset '", metric, "' not found at ", path)
+usage_open_dataset <- function(metric, base_path, raw = FALSE) {
+  if (raw) {
+    path <- chronicle_path(base_path, metric, "daily")
+    if (!chronicle_dataset_exists(path)) {
+      message("Chronicle dataset '", metric, "' not found at ", path)
+      return(NULL)
+    }
+    dataset <- chronicle_raw_data(metric, base_path)
+  } else {
+    dataset <- chronicle_data(metric, base_path)
+  }
+
+  # Retention can leave the partition directories in place after deleting
+  # their last file. Use Arrow's discovered files so read errors propagate.
+  if (!is.null(dataset) && length(dataset$files) == 0L) {
+    message("No Parquet files remain for Chronicle dataset '", metric, "'.")
     return(NULL)
   }
-  chronicle_raw_data(metric, base_path)
+  dataset
 }
 
 #' Connect deployments from raw publish events, typed by the latest snapshot
@@ -215,7 +227,7 @@ usage_read_connect_deployments <- function(published, base_path, dates) {
 
   # A content item's type can change, so use its most recent snapshot. Content
   # that is in no snapshot (for example, since deleted) has an unknown type.
-  types <- usage_open_raw("connect_contents", base_path)
+  types <- usage_open_dataset("connect_contents", base_path, raw = TRUE)
   latest <- if (is.null(types)) {
     dplyr::tibble(
       product_id = character(),
@@ -368,14 +380,18 @@ chronicle_usage_data <- function(
   window <- usage_window(months, today)
   dates <- c(window[1], today)
   sources <- list(
-    hits = chronicle_data("connect/content_hits_totals_by_user", base_path),
-    sessions = chronicle_data(
+    hits = usage_open_dataset("connect/content_hits_totals_by_user", base_path),
+    sessions = usage_open_dataset(
       "workbench/session_start_totals_by_user",
       base_path
     ),
-    published = usage_open_raw("connect_content_published", base_path),
-    connect_beats = chronicle_data("connect/heartbeats", base_path),
-    workbench_beats = chronicle_data("workbench/heartbeats", base_path)
+    published = usage_open_dataset(
+      "connect_content_published",
+      base_path,
+      raw = TRUE
+    ),
+    connect_beats = usage_open_dataset("connect/heartbeats", base_path),
+    workbench_beats = usage_open_dataset("workbench/heartbeats", base_path)
   )
   if (require_source && all(vapply(sources, is.null, logical(1)))) {
     stop(

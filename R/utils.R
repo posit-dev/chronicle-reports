@@ -181,7 +181,12 @@ chronicle_raw_data <- function(
     path <- glue::glue("{path}{year_str}/{month_str}/{day_str}/")
     partitioning <- NULL
   } else {
-    partitioning <- c("Year", "Month", "Day")
+    # Empty partition directories have no files from which to infer types.
+    partitioning <- arrow::schema(
+      Year = arrow::int32(),
+      Month = arrow::int32(),
+      Day = arrow::int32()
+    )
   }
 
   arrow::open_dataset(
