@@ -126,9 +126,8 @@ usage_monthly_users <- function(users, product) {
 #' Connect content hits and active users from the curated per-user hits
 #' @return list(active_users, content_hits)
 #' @noRd
-usage_read_connect_hits <- function(base_path, window) {
+usage_read_connect_hits <- function(ds, window) {
   empty <- usage_empty_tables()
-  ds <- chronicle_data("connect/content_hits_totals_by_user", base_path)
   if (is.null(ds)) {
     return(list(
       active_users = empty$active_users,
@@ -191,9 +190,8 @@ usage_open_raw <- function(metric, base_path) {
 
 #' Connect deployments from raw publish events, typed by the latest snapshot
 #' @noRd
-usage_read_connect_deployments <- function(base_path, window) {
+usage_read_connect_deployments <- function(published, base_path, window) {
   empty <- usage_empty_tables()$content_deployments
-  published <- usage_open_raw("connect_content_published", base_path)
   if (is.null(published)) {
     return(empty)
   }
@@ -255,9 +253,8 @@ usage_read_connect_deployments <- function(base_path, window) {
 #' Workbench active users and session starts from curated per-user starts
 #' @return list(active_users, sessions)
 #' @noRd
-usage_read_workbench_sessions <- function(base_path, window) {
+usage_read_workbench_sessions <- function(ds, window) {
   empty <- usage_empty_tables()
-  ds <- chronicle_data("workbench/session_start_totals_by_user", base_path)
   if (is.null(ds)) {
     return(list(active_users = empty$active_users, sessions = empty$sessions))
   }
@@ -333,6 +330,8 @@ usage_read_workbench_sessions <- function(base_path, window) {
 #' @param months Number of calendar months to include, ending with the month
 #'   that contains `today`. The current month is therefore usually partial.
 #' @param today The date the window ends on. Defaults to the current date.
+#' @param require_source If TRUE, stop when none of the input datasets are
+#'   available. A readable dataset can still have zero rows in the window.
 #'
 #' @return A list of five tibbles: `active_users` (`month`, `product`,
 #'   `product_id`, `users`), `content_hits` (`month`, `product_id`, `app_mode`,
@@ -355,12 +354,30 @@ usage_read_workbench_sessions <- function(base_path, window) {
 chronicle_usage_data <- function(
   base_path = Sys.getenv("CHRONICLE_BASE_PATH", APP_CONFIG$DEFAULT_BASE_PATH),
   months = 12,
-  today = Sys.Date()
+  today = Sys.Date(),
+  require_source = FALSE
 ) {
   window <- usage_window(months, today)
-
-  connect <- usage_read_connect_hits(base_path, window)
-  workbench <- usage_read_workbench_sessions(base_path, window)
+  sources <- list(
+    hits = chronicle_data("connect/content_hits_totals_by_user", base_path),
+    sessions = chronicle_data(
+      "workbench/session_start_totals_by_user",
+      base_path
+    ),
+    published = usage_open_raw("connect_content_published", base_path),
+    connect_beats = chronicle_data("connect/heartbeats", base_path),
+    workbench_beats = chronicle_data("workbench/heartbeats", base_path)
+  )
+  if (require_source && all(vapply(sources, is.null, logical(1)))) {
+    stop(
+      "No Chronicle usage datasets were found at ",
+      base_path,
+      ". Check CHRONICLE_BASE_PATH and the report's read permissions.",
+      call. = FALSE
+    )
+  }
+  connect <- usage_read_connect_hits(sources$hits, window)
+  workbench <- usage_read_workbench_sessions(sources$sessions, window)
 
   tables <- list(
     active_users = dplyr::bind_rows(
@@ -368,11 +385,15 @@ chronicle_usage_data <- function(
       workbench$active_users
     ),
     content_hits = connect$content_hits,
-    content_deployments = usage_read_connect_deployments(base_path, window),
+    content_deployments = usage_read_connect_deployments(
+      sources$published,
+      base_path,
+      window
+    ),
     sessions = workbench$sessions,
     servers = dplyr::bind_rows(
-      usage_read_heartbeats("connect", base_path, window, today),
-      usage_read_heartbeats("workbench", base_path, window, today)
+      usage_read_heartbeats(sources$connect_beats, "connect", window, today),
+      usage_read_heartbeats(sources$workbench_beats, "workbench", window, today)
     )
   )
 

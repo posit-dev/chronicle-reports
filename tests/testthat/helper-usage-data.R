@@ -15,7 +15,6 @@ write_usage_raw <- function(data, base_path, metric) {
 #' Write curated heartbeat rows, partitioned on the day of each timestamp
 write_usage_heartbeats <- function(data, base_path, metric) {
   data$date <- as.Date(data$timestamp)
-  data$environment <- "prod"
   write_sample_parquet_internal(data, base_path, metric)
 }
 
