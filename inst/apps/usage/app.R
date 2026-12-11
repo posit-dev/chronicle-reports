@@ -261,16 +261,41 @@ usage_line_chart <- function(
     usage_axis_layout(usage_month_labels(months, today), y_title %||% "")
 }
 
-# Y-axis title of one product's panel: the product id, then `y_title`. When no
-# product has an id (every id is the "(unspecified)" placeholder) there is
-# nothing to tell panels apart by, so the title is just `y_title`. Alongside
-# real product ids, "(unspecified)" is shown like any other.
-usage_panel_y_title <- function(product_id, product_ids, y_title = NULL) {
-  y_title <- y_title %||% ""
-  if (identical(as.character(product_ids), UNSPECIFIED_PRODUCT)) {
-    return(y_title)
+# Place the product ID above each panel. An unspecified ID is useful only
+# when there are other IDs to distinguish it from.
+usage_product_panels <- function(panels, product_ids) {
+  if (!identical(as.character(product_ids), UNSPECIFIED_PRODUCT)) {
+    panels <- Map(
+      function(panel, id) {
+        plotly::add_annotations(
+          panel,
+          text = htmltools::htmlEscape(id),
+          x = 0.5,
+          y = 1,
+          xref = "paper",
+          yref = "paper",
+          yanchor = "bottom",
+          showarrow = FALSE,
+          inherit = FALSE
+        )
+      },
+      panels,
+      product_ids
+    )
   }
-  paste0(product_id, "<br>", y_title)
+
+  plotly::subplot(
+    panels,
+    nrows = length(panels),
+    shareX = TRUE,
+    titleY = TRUE,
+    margin = 0.10 / length(panels)
+  ) |>
+    usage_brand_layout() |>
+    plotly::layout(
+      margin = list(l = 58, r = 58, t = 32),
+      legend = list(orientation = "h", y = -0.15)
+    )
 }
 
 # One panel per product id, each a stacked bar chart split by `group`.
@@ -298,24 +323,11 @@ usage_stacked_chart <- function(
       type = "bar",
       hovertemplate = "%{x}: %{y:,}<extra>%{fullData.name}</extra>"
     ) |>
-      usage_axis_layout(
-        usage_month_labels(months, today),
-        usage_panel_y_title(product_ids[i], product_ids, y_title)
-      )
+      usage_axis_layout(usage_month_labels(months, today), y_title %||% "")
   })
 
-  plotly::subplot(
-    panels,
-    nrows = length(panels),
-    shareX = TRUE,
-    titleY = TRUE,
-    margin = 0.04 / length(panels)
-  ) |>
-    usage_brand_layout() |>
-    plotly::layout(
-      barmode = "stack",
-      legend = list(orientation = "h", y = -0.15)
-    )
+  usage_product_panels(panels, product_ids) |>
+    plotly::layout(barmode = "stack")
 }
 
 # One panel per product id: the daily range of servers running as a band, the
@@ -403,24 +415,15 @@ usage_servers_chart <- function(
           fixedrange = TRUE
         ),
         yaxis = list(
-          title = usage_panel_y_title(product_ids[i], product_ids, y_title),
+          title = y_title,
           rangemode = "tozero",
           fixedrange = TRUE
-        ),
-        legend = list(orientation = "h", y = -0.15)
+        )
       ) |>
       plotly::config(displayModeBar = FALSE)
   })
 
-  plotly::subplot(
-    panels,
-    nrows = length(panels),
-    shareX = TRUE,
-    titleY = TRUE,
-    margin = 0.04 / length(panels)
-  ) |>
-    usage_brand_layout() |>
-    plotly::layout(legend = list(orientation = "h", y = -0.15))
+  usage_product_panels(panels, product_ids)
 }
 
 # ==============================================

@@ -121,27 +121,6 @@ test_that("stacked charts get taller with more product ids", {
   expect_equal(env$usage_panel_height(four), 4 * env$PANEL_HEIGHT)
 })
 
-test_that("the y-axis title names the product id, except when there are none", {
-  env <- source_usage_app()
-  title <- env$usage_panel_y_title
-
-  # no product ids at all: just the metric
-  expect_equal(
-    title("(unspecified)", "(unspecified)", "Deployments"),
-    "Deployments"
-  )
-  expect_equal(title("(unspecified)", "(unspecified)"), "")
-
-  # real ids: each panel is labelled, including "(unspecified)" next to them
-  expect_equal(title("p1", "p1", "Deployments"), "p1<br>Deployments")
-  ids <- c("(unspecified)", "p1")
-  expect_equal(
-    title("(unspecified)", ids, "Deployments"),
-    "(unspecified)<br>Deployments"
-  )
-  expect_equal(title("p1", ids, "Deployments"), "p1<br>Deployments")
-})
-
 test_that("a stacked chart without product ids has a plain y-axis title", {
   env <- source_usage_app()
   months <- as.Date(c("2026-10-01", "2026-11-01"))
@@ -160,6 +139,7 @@ test_that("a stacked chart without product ids has a plain y-axis title", {
   ))
   title <- chart$x$layout$yaxis$title
   expect_equal(if (is.list(title)) title$text else title, "Deployments")
+  expect_length(chart$x$layout$annotations, 0L)
 })
 
 test_that("charts build for several product ids", {
@@ -476,6 +456,25 @@ servers_rows <- function(products) {
     servers_median = 1
   )
 }
+
+test_that("each product panel has its own horizontal heading", {
+  env <- source_usage_app()
+  ids <- c("(unspecified)", "78e6386b-9837-4a86-995a-b6cbdcf71fa8")
+  data <- servers_rows(rep("connect", length(ids)))
+  data$product_id <- ids
+  layout <- plotly::plotly_build(env$usage_servers_chart(data))$x$layout
+  headings <- layout$annotations
+  expect_equal(vapply(headings, function(a) a$text, ""), ids)
+  expect_equal(
+    vapply(headings, function(a) a$y, 0),
+    c(layout$yaxis$domain[2], layout$yaxis2$domain[2])
+  )
+  expect_true(all(vapply(
+    headings,
+    function(a) is.null(a$textangle) || a$textangle == 0,
+    logical(1)
+  )))
+})
 
 test_that("a dozen server panels each retain room for their daily series", {
   env <- source_usage_app()
