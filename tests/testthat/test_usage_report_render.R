@@ -53,6 +53,23 @@ test_that("a scheduled render fails before writing JSON for a missing source", {
   expect_length(list.files(directory, pattern = "\\.json$"), 0)
 })
 
+test_that("a scheduled render fails if one product directory is inaccessible", {
+  skip_on_os("windows")
+  path <- create_usage_fixture(withr::local_tempdir())
+  withr::local_envvar(c(CHRONICLE_BASE_PATH = path))
+  workbench <- file.path(path, "curated/v2/workbench")
+  withr::defer(Sys.chmod(workbench, "0700"))
+  Sys.chmod(workbench, "0000")
+  skip_if(
+    file.access(workbench, 1L) == 0L,
+    "User can traverse restricted directories"
+  )
+
+  directory <- withr::local_tempdir()
+  expect_error(render_usage_report(directory), "workbench")
+  expect_length(list.files(directory, pattern = "\\.json$"), 0)
+})
+
 test_that("a readable source with no recent activity can export empty tables", {
   directory <- withr::local_tempdir()
   path <- withr::local_tempdir()

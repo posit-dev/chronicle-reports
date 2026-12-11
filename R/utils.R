@@ -105,7 +105,10 @@ chronicle_list_dirs <- function(path) {
 #' @noRd
 chronicle_dataset_exists <- function(path) {
   if (!startsWith(path, "s3://")) {
-    return(dir.exists(path))
+    # Arrow distinguishes a missing directory from a permission error.
+    fs <- arrow::LocalFileSystem$create()
+    info <- fs$GetFileInfo(path.expand(path))[[1]]
+    return(info$type == arrow::FileType$Directory)
   }
 
   tryCatch(
