@@ -208,10 +208,13 @@ A Connect administrator can install **Chronicle Usage Export** from **Content �
 
 1. Give the report's Connect run-as account read access to the Chronicle data directory, including its curated and raw data. The default is `/var/lib/posit-chronicle/data`. For another directory or an S3 prefix, set `CHRONICLE_BASE_PATH` in the content's **Vars** panel. For S3, the scheduled process needs credentials that can list the prefix and read its objects.
 2. Open the report and click **Refresh** after changing the data location. Expand **Inspect the JSON export** or click **Download the JSON export** to review the file before choosing whether to share it.
-3. In **Schedule**, turn on **Render on a schedule**, choose **Monthly**, and set the timezone to **UTC**. We recommend running on the **second day of each month** to give Chronicle time to collect the preceding month's data.
-4. To opt in to delivery, enable **Send email after update**, choose the intended recipients, and save the schedule. Connect must have email configured. The owner also receives scheduled mail unless they unsubscribe. Each message attaches only the JSON file shown in the report.
+3. If Connect has email configured, you can send yourself a copy before creating a schedule. Open **Settings → Access**. Under **Email**, select **just me** and click **Send**. The message in your inbox has one attachment, the JSON you just reviewed.
+4. If you want monthly delivery, open **Settings → Schedule**, turn on **Render on a schedule**, choose **Monthly**, and set the timezone to **UTC**. We recommend running on the **second day of each month** to give Chronicle time to collect the preceding month's data.
+5. Enable **Send email after update**, choose the recipients, and save the schedule. Each month, Connect renders a fresh export and attaches that JSON. The owner also receives scheduled mail unless they unsubscribe. To stop scheduled delivery, clear **Send email after update** and save.
 
 If a pilot recipient is outside Connect, give a regular Connect user viewer access to the report and select them under **Additional recipients**. They can review and forward the JSON themselves. If your mail policy permits automatic forwarding, the mailbox owner or mail administrator can set up an inbox or transport rule scoped to this report and the agreed recipient.
+
+For a closer look at individual users, content, or sessions, open the [Connect Dashboard](#connect-dashboard) or the [Workbench Dashboard](#workbench-dashboard).
 
 ## Publishing to Posit Connect
 

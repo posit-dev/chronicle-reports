@@ -32,3 +32,8 @@ writeLines(readLines(filename, encoding = "UTF-8"))
 ```
 
 </details>
+
+To see the email in your inbox, open **Settings → Access** in Connect.
+Under **Email**, select **just me** and click **Send**. The JSON file
+above is the only attachment. For monthly delivery, choose your schedule
+and recipients under **Settings → Schedule**.

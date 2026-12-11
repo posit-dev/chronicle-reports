@@ -2,7 +2,7 @@
   "extension": {
     "name": "usage-export",
     "title": "Chronicle Usage Export",
-    "description": "Review aggregate usage by product ID and schedule a monthly email with the same JSON file you can download from the Chronicle Usage Report.",
+    "description": "Inspect usage counts by product ID, send yourself the JSON, and choose recipients for optional monthly delivery.",
     "homepage": "https://github.com/posit-dev/chronicle-reports/tree/main/inst/apps/usage-export",
     "category": "chronicle-reports",
     "tags": [
@@ -2490,7 +2490,7 @@
       "checksum": "3199eeb465ea16427246380ba904432e"
     },
     "usage-export.Rmd": {
-      "checksum": "e6c21b5d0f2fcfab74a4f1d9b52df366"
+      "checksum": "302ed06de757c47c017fefec7072a5b7"
     }
   },
   "users": null
