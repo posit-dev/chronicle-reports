@@ -6,6 +6,34 @@ usage_fixture_tables <- function() {
 
 month_of <- function(x) as.Date(paste0(x, "-01"))
 
+test_that("the default as-of date follows UTC in either local timezone", {
+  path <- withr::local_tempdir()
+  for (zone in c("Pacific/Kiritimati", "Etc/GMT+12")) {
+    withr::with_timezone(zone, {
+      before <- as.Date(Sys.time(), tz = "UTC")
+      tables <- suppressMessages(chronicle_usage_data(path))
+      expect_true(
+        attr(tables, "as_of") %in% c(before, as.Date(Sys.time(), tz = "UTC"))
+      )
+    })
+  }
+})
+
+test_that("monthly counts and content snapshots stop at the as-of day", {
+  path <- create_usage_fixture(withr::local_tempdir())
+  tables <- chronicle_usage_data(path, today = as.Date("2026-10-03"))
+  expect_equal(sum(tables$content_hits$hits), 11)
+  expect_equal(sum(tables$sessions$sessions), 3)
+  expect_equal(nrow(tables$content_deployments), 0)
+
+  published <- chronicle_usage_data(
+    path,
+    today = as.Date("2026-10-05")
+  )$content_deployments
+  expect_equal(published$deployments, 3)
+  expect_equal(published$app_mode, "shiny")
+})
+
 test_that("returns the five tables with the documented columns", {
   tables <- usage_fixture_tables()
 

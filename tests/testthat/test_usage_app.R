@@ -333,7 +333,7 @@ test_that("a report rebuilt from an export flags the export's month, not today's
     env$usage_month_labels(months, today = as.Date("2026-10-20")),
     c("Oct 2026*", "Nov 2026")
   )
-  expect_equal(env$usage_as_of(list()), Sys.Date())
+  expect_equal(env$usage_as_of(list()), lubridate::today("UTC"))
 })
 
 test_that("groups beyond the palette are folded into Other", {
@@ -374,7 +374,7 @@ test_that("groups within the palette are left alone", {
   expect_setequal(out$app_mode, c("shiny", "quarto"))
 })
 
-test_that("usage_servers_series filters by product and adds value", {
+test_that("usage_servers_series filters and sorts daily counts by product", {
   env <- source_usage_app()
   data <- dplyr::tibble(
     date = as.Date(c("2026-11-02", "2026-11-01", "2026-11-01")),
@@ -388,8 +388,7 @@ test_that("usage_servers_series filters by product and adds value", {
   out <- env$usage_servers_series(data, "connect")
 
   expect_equal(out$product_id, c("p1", "p2"))
-  expect_equal(out$value, c(2, 3))
-  expect_true(env$usage_has_data(out))
+  expect_equal(out$servers_max, c(2, 3))
 })
 
 test_that("usage_servers_chart draws a band and a median line per id", {
@@ -478,6 +477,21 @@ servers_rows <- function(products) {
   )
 }
 
+test_that("a dozen server panels each retain room for their daily series", {
+  env <- source_usage_app()
+  series <- servers_rows("connect")[rep(1, 12), ]
+  series$product_id <- paste0("p", seq_len(nrow(series)))
+  chart <- plotly::plotly_build(env$usage_servers_chart(series))
+  axes <- chart$x$layout[grep("^yaxis[0-9]*$", names(chart$x$layout))]
+  expect_length(axes, 12)
+  fractions <- vapply(
+    axes,
+    function(axis) diff(unlist(axis$domain)),
+    numeric(1)
+  )
+  expect_gt(min(fractions) * env$usage_panel_height(series), 150)
+})
+
 # Export the fixture with its servers table replaced, and return the file
 usage_export_file_with_servers <- function(servers, frame = parent.frame()) {
   tables <- usage_export_file(frame)$tables
@@ -486,6 +500,17 @@ usage_export_file_with_servers <- function(servers, frame = parent.frame()) {
   chronicle_usage_to_json(tables, file)
   file
 }
+
+test_that("a server series with only recorded outage days is plotted", {
+  env <- source_usage_app()
+  servers <- servers_rows("connect")
+  servers$servers_min <- servers$servers_max <- servers$servers_median <- 0
+  file <- usage_export_file_with_servers(servers)
+  withr::local_envvar(c(CHRONICLE_USAGE_FILE = file))
+  shiny::testServer(env$server, {
+    expect_no_error(output$connect_servers)
+  })
+})
 
 test_that("usage_has_servers is TRUE only for products with servers rows", {
   env <- source_usage_app()

@@ -126,7 +126,7 @@ usage_monthly_users <- function(users, product) {
 #' Connect content hits and active users from the curated per-user hits
 #' @return list(active_users, content_hits)
 #' @noRd
-usage_read_connect_hits <- function(ds, window) {
+usage_read_connect_hits <- function(ds, dates) {
   empty <- usage_empty_tables()
   if (is.null(ds)) {
     return(list(
@@ -137,7 +137,7 @@ usage_read_connect_hits <- function(ds, window) {
 
   ds <- ds |>
     usage_with_defaults(list(product_id = "", app_mode = "")) |>
-    dplyr::filter(.data$date >= !!window[1]) |>
+    dplyr::filter(.data$date >= !!dates[1], .data$date <= !!dates[2]) |>
     dplyr::mutate(
       authenticated = !is.na(.data$user_guid) & .data$user_guid != ""
     )
@@ -190,18 +190,23 @@ usage_open_raw <- function(metric, base_path) {
 
 #' Connect deployments from raw publish events, typed by the latest snapshot
 #' @noRd
-usage_read_connect_deployments <- function(published, base_path, window) {
+usage_read_connect_deployments <- function(published, base_path, dates) {
   empty <- usage_empty_tables()$content_deployments
   if (is.null(published)) {
     return(empty)
   }
 
-  since <- as.POSIXct(format(window[1]), tz = "UTC")
-  year_since <- as.integer(format(window[1], "%Y"))
+  since <- as.POSIXct(dates[1], tz = "UTC")
+  until <- as.POSIXct(dates[2] + 1, tz = "UTC")
+  year_since <- as.integer(format(dates[1], "%Y"))
 
   published <- published |>
     usage_with_defaults(list(product_id = "")) |>
-    dplyr::filter(.data$Year >= !!year_since, .data$timestamp >= !!since) |>
+    dplyr::filter(
+      .data$Year >= !!year_since,
+      .data$timestamp >= !!since,
+      .data$timestamp < !!until
+    ) |>
     dplyr::select("timestamp", "product_id", "content_guid") |>
     dplyr::collect()
   if (nrow(published) == 0) {
@@ -223,6 +228,7 @@ usage_read_connect_deployments <- function(published, base_path, window) {
       dplyr::filter(
         .data$Year >= !!year_since,
         .data$timestamp >= !!since,
+        .data$timestamp < !!until,
         # Only read snapshot rows for content that was published in the window
         .data$guid %in% !!unique(published$content_guid)
       ) |>
@@ -253,7 +259,7 @@ usage_read_connect_deployments <- function(published, base_path, window) {
 #' Workbench active users and session starts from curated per-user starts
 #' @return list(active_users, sessions)
 #' @noRd
-usage_read_workbench_sessions <- function(ds, window) {
+usage_read_workbench_sessions <- function(ds, dates) {
   empty <- usage_empty_tables()
   if (is.null(ds)) {
     return(list(active_users = empty$active_users, sessions = empty$sessions))
@@ -262,7 +268,8 @@ usage_read_workbench_sessions <- function(ds, window) {
   ds <- ds |>
     usage_with_defaults(list(product_id = "")) |>
     dplyr::filter(
-      .data$date >= !!window[1],
+      .data$date >= !!dates[1],
+      .data$date <= !!dates[2],
       !is.na(.data$user_guid),
       .data$user_guid != ""
     )
@@ -329,7 +336,7 @@ usage_read_workbench_sessions <- function(ds, window) {
 #' @param base_path Base path to Chronicle data directory
 #' @param months Number of calendar months to include, ending with the month
 #'   that contains `today`. The current month is therefore usually partial.
-#' @param today The date the window ends on. Defaults to the current date.
+#' @param today The date the window ends on. Defaults to the current UTC date.
 #' @param require_source If TRUE, stop when none of the input datasets are
 #'   available. A readable dataset can still have zero rows in the window.
 #'
@@ -354,10 +361,12 @@ usage_read_workbench_sessions <- function(ds, window) {
 chronicle_usage_data <- function(
   base_path = Sys.getenv("CHRONICLE_BASE_PATH", APP_CONFIG$DEFAULT_BASE_PATH),
   months = 12,
-  today = Sys.Date(),
+  today = lubridate::today("UTC"),
   require_source = FALSE
 ) {
+  today <- as.Date(today, tz = "UTC")
   window <- usage_window(months, today)
+  dates <- c(window[1], today)
   sources <- list(
     hits = chronicle_data("connect/content_hits_totals_by_user", base_path),
     sessions = chronicle_data(
@@ -376,8 +385,8 @@ chronicle_usage_data <- function(
       call. = FALSE
     )
   }
-  connect <- usage_read_connect_hits(sources$hits, window)
-  workbench <- usage_read_workbench_sessions(sources$sessions, window)
+  connect <- usage_read_connect_hits(sources$hits, dates)
+  workbench <- usage_read_workbench_sessions(sources$sessions, dates)
 
   tables <- list(
     active_users = dplyr::bind_rows(
@@ -388,7 +397,7 @@ chronicle_usage_data <- function(
     content_deployments = usage_read_connect_deployments(
       sources$published,
       base_path,
-      window
+      dates
     ),
     sessions = workbench$sessions,
     servers = dplyr::bind_rows(

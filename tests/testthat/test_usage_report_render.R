@@ -21,7 +21,7 @@ test_that("the scheduled report previews and attaches the dashboard export", {
   path <- create_sample_chronicle_data(withr::local_tempdir(), n_days = 7L)
   withr::local_envvar(c(CHRONICLE_BASE_PATH = path))
   directory <- withr::local_tempdir()
-  started <- Sys.Date()
+  started <- lubridate::today("UTC")
   report <- render_usage_report(directory)
   metadata <- attr(report, "rmd_output_metadata")
 
@@ -34,7 +34,7 @@ test_that("the scheduled report previews and attaches the dashboard export", {
   attachment <- file.path(directory, filename)
   exported <- chronicle_usage_from_json(attachment)
   as_of <- attr(exported, "as_of")
-  expect_true(as_of %in% c(started, Sys.Date()))
+  expect_true(as_of %in% c(started, lubridate::today("UTC")))
   expect_identical(filename, paste0("chronicle-usage-", as_of, ".json"))
   expect_equal(exported, chronicle_usage_data(today = as_of))
   expect_setequal(unique(exported$servers$product), c("connect", "workbench"))
