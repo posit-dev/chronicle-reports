@@ -1,5 +1,5 @@
 ---
-title: "Chronicle Usage Export"
+title: Chronicle Usage Export
 output:
   html_document:
     mathjax: null
@@ -17,9 +17,10 @@ rmarkdown::output_metadata$set(
 )
 ```
 
-This export contains aggregate usage by product ID for the 12 months ending
-in `r format(as_of, "%B %Y")`. The current month includes data available
-as of `r as_of`. Daily server counts come from Connect and Workbench heartbeats.
+This export contains aggregate usage by product ID for the 12 months
+ending in `r format(as_of, "%B %Y")`. The current month includes data
+available as of `r as_of`. Daily server counts come from Connect and
+Workbench heartbeats.
 
 <a href="`r filename`" download>Download the JSON export</a>
 
@@ -27,7 +28,7 @@ as of `r as_of`. Daily server counts come from Connect and Workbench heartbeats.
 <summary>Inspect the JSON export</summary>
 
 ```{r preview, echo=FALSE, comment=NA}
-cat(readLines(filename, encoding = "UTF-8"), sep = "\n")
+writeLines(readLines(filename, encoding = "UTF-8"))
 ```
 
 </details>
