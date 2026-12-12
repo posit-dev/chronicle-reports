@@ -81,11 +81,14 @@ load_usage_tables <- function() {
 usage_window_months <- function(tables) {
   window <- attr(tables, "window")
   if (is.null(window)) {
-    all_months <- do.call(c, lapply(tables, function(tbl) tbl$month))
-    if (length(all_months) == 0) {
+    dates <- do.call(c, lapply(tables, function(tbl) {
+      if ("month" %in% names(tbl)) tbl$month else tbl$date
+    }))
+    dates <- dates[!is.na(dates)]
+    if (length(dates) == 0L) {
       return(as.Date(character()))
     }
-    window <- range(all_months)
+    window <- lubridate::floor_date(range(dates), "month")
   }
   seq(window[1], window[2], by = "month")
 }
@@ -140,11 +143,9 @@ usage_series <- function(data, value, months, group = NULL) {
     dplyr::as_tibble()
 }
 
-# One product's daily server counts, sorted for drawing. `value` is the daily
-# maximum, so usage_has_data() works as it does for the monthly series.
+# One product's observed daily server counts, including zero-count outages.
 usage_servers_series <- function(data, product) {
   data[data$product == product, ] |>
-    dplyr::mutate(value = .data$servers_max) |>
     dplyr::arrange(.data$product_id, .data$date)
 }
 
@@ -177,12 +178,12 @@ usage_download_caption <- function(tables) {
 # The date the report's data runs up to. A report rebuilt from an export uses
 # the export's date, not the viewer's clock.
 usage_as_of <- function(tables) {
-  attr(tables, "as_of") %||% Sys.Date()
+  attr(tables, "as_of") %||% lubridate::today("UTC")
 }
 
 # Axis labels, flagging the month containing `today` because it is still in
 # progress.
-usage_month_labels <- function(months, today = Sys.Date()) {
+usage_month_labels <- function(months, today = lubridate::today("UTC")) {
   labels <- format(months, "%b %Y")
   partial <- months == as.Date(format(today, "%Y-%m-01"))
   ifelse(partial, paste0(labels, "*"), labels)
@@ -246,7 +247,7 @@ usage_line_chart <- function(
   series,
   months,
   y_title = NULL,
-  today = Sys.Date()
+  today = lubridate::today("UTC")
 ) {
   series$label <- usage_month_labels(series$month, today)
 
@@ -263,16 +264,41 @@ usage_line_chart <- function(
     usage_axis_layout(usage_month_labels(months, today), y_title %||% "")
 }
 
-# Y-axis title of one product's panel: the product id, then `y_title`. When no
-# product has an id (every id is the "(unspecified)" placeholder) there is
-# nothing to tell panels apart by, so the title is just `y_title`. Alongside
-# real product ids, "(unspecified)" is shown like any other.
-usage_panel_y_title <- function(product_id, product_ids, y_title = NULL) {
-  y_title <- y_title %||% ""
-  if (identical(as.character(product_ids), UNSPECIFIED_PRODUCT)) {
-    return(y_title)
+# Place the product ID above each panel. An unspecified ID is useful only
+# when there are other IDs to distinguish it from.
+usage_product_panels <- function(panels, product_ids) {
+  if (!identical(as.character(product_ids), UNSPECIFIED_PRODUCT)) {
+    panels <- Map(
+      function(panel, id) {
+        plotly::add_annotations(
+          panel,
+          text = htmltools::htmlEscape(id),
+          x = 0.5,
+          y = 1,
+          xref = "paper",
+          yref = "paper",
+          yanchor = "bottom",
+          showarrow = FALSE,
+          inherit = FALSE
+        )
+      },
+      panels,
+      product_ids
+    )
   }
-  paste0(product_id, "<br>", y_title)
+
+  plotly::subplot(
+    panels,
+    nrows = length(panels),
+    shareX = TRUE,
+    titleY = TRUE,
+    margin = 0.10 / length(panels)
+  ) |>
+    usage_brand_layout() |>
+    plotly::layout(
+      margin = list(l = 58, r = 58, t = 32),
+      legend = list(orientation = "h", y = -0.15)
+    )
 }
 
 # One panel per product id, each a stacked bar chart split by `group`.
@@ -281,7 +307,7 @@ usage_stacked_chart <- function(
   months,
   group,
   y_title = NULL,
-  today = Sys.Date()
+  today = lubridate::today("UTC")
 ) {
   series$label <- usage_month_labels(series$month, today)
   colors <- usage_colors(series[[group]])
@@ -300,24 +326,11 @@ usage_stacked_chart <- function(
       type = "bar",
       hovertemplate = "%{x}: %{y:,}<extra>%{fullData.name}</extra>"
     ) |>
-      usage_axis_layout(
-        usage_month_labels(months, today),
-        usage_panel_y_title(product_ids[i], product_ids, y_title)
-      )
+      usage_axis_layout(usage_month_labels(months, today), y_title %||% "")
   })
 
-  plotly::subplot(
-    panels,
-    nrows = length(panels),
-    shareX = TRUE,
-    titleY = TRUE,
-    margin = 0.04
-  ) |>
-    usage_brand_layout() |>
-    plotly::layout(
-      barmode = "stack",
-      legend = list(orientation = "h", y = -0.15)
-    )
+  usage_product_panels(panels, product_ids) |>
+    plotly::layout(barmode = "stack")
 }
 
 # One panel per product id: the daily range of servers running as a band, the
@@ -330,9 +343,17 @@ usage_servers_chart <- function(
   y_title = "Servers running",
   x_range = NULL
 ) {
-  x_range <- if (!is.null(x_range)) as.character(as.Date(x_range))
+  dates <- as.Date(x_range)
+  xaxis <- list(title = "", type = "date", fixedrange = TRUE)
+  if (length(dates) == 2L && !anyNA(dates)) {
+    xaxis$range <- as.character(dates)
+    if (dates[2] == dates[1] + 1) {
+      xaxis$tickvals <- as.character(dates[1])
+    }
+  }
   product_ids <- sort(unique(series$product_id))
   band_color <- grDevices::adjustcolor(BRAND_COLORS$BLUE, alpha.f = 0.2)
+  band_edge <- list(color = BRAND_COLORS$GRAY_BODY, width = 1.5)
 
   panels <- lapply(seq_along(product_ids), function(i) {
     panel <- series[series$product_id == product_ids[i], ]
@@ -349,29 +370,43 @@ usage_servers_chart <- function(
     markers <- nrow(panel) < 3
     mode <- if (markers) "lines+markers" else "lines"
 
-    plotly::plot_ly(
+    plot <- plotly::plot_ly(
       panel,
       x = ~date,
       legendgroup = "band",
       hoverinfo = "text",
       text = ~hover
-    ) |>
-      plotly::add_lines(
-        y = ~servers_max,
-        name = "Min to max",
-        legendgroup = "band",
-        showlegend = FALSE,
-        line = list(color = "transparent", width = 0)
-      ) |>
-      plotly::add_lines(
+    )
+    if (nrow(panel) == 1L) {
+      plot <- plotly::add_segments(
+        plot,
+        xend = ~date,
         y = ~servers_min,
+        yend = ~servers_max,
         name = "Min to max",
-        legendgroup = "band",
         showlegend = i == 1,
-        fill = "tonexty",
-        fillcolor = band_color,
-        line = list(color = "transparent", width = 0)
-      ) |>
+        line = list(color = band_edge$color, width = 3)
+      )
+    } else {
+      plot <- plot |>
+        plotly::add_lines(
+          y = ~servers_max,
+          name = "Min to max",
+          legendgroup = "band",
+          showlegend = FALSE,
+          line = band_edge
+        ) |>
+        plotly::add_lines(
+          y = ~servers_min,
+          name = "Min to max",
+          legendgroup = "band",
+          showlegend = i == 1,
+          fill = "tonexty",
+          fillcolor = band_color,
+          line = band_edge
+        )
+    }
+    plot |>
       plotly::add_trace(
         type = "scatter",
         mode = mode,
@@ -384,31 +419,17 @@ usage_servers_chart <- function(
       ) |>
       usage_brand_layout() |>
       plotly::layout(
-        xaxis = list(
-          title = "",
-          type = "date",
-          range = x_range,
-          fixedrange = TRUE
-        ),
+        xaxis = xaxis,
         yaxis = list(
-          title = usage_panel_y_title(product_ids[i], product_ids, y_title),
+          title = y_title,
           rangemode = "tozero",
           fixedrange = TRUE
-        ),
-        legend = list(orientation = "h", y = -0.15)
+        )
       ) |>
       plotly::config(displayModeBar = FALSE)
   })
 
-  plotly::subplot(
-    panels,
-    nrows = length(panels),
-    shareX = TRUE,
-    titleY = TRUE,
-    margin = 0.04
-  ) |>
-    usage_brand_layout() |>
-    plotly::layout(legend = list(orientation = "h", y = -0.15))
+  usage_product_panels(panels, product_ids)
 }
 
 # ==============================================
@@ -540,7 +561,13 @@ server <- function(input, output, session) {
 
   # Define a chart and its sized container. `series_fn` returns the chart data,
   # and `chart_fn(series)` draws it. Both are re-run when their inputs change.
-  define_chart <- function(output_id, series_fn, chart_fn, stacked) {
+  define_chart <- function(
+    output_id,
+    series_fn,
+    chart_fn,
+    stacked,
+    has_data = usage_has_data
+  ) {
     series <- reactive(series_fn())
 
     output[[paste0(output_id, "_plot")]] <- renderUI({
@@ -549,7 +576,7 @@ server <- function(input, output, session) {
     })
 
     output[[output_id]] <- plotly::renderPlotly({
-      validate(need(usage_has_data(series()), NO_DATA_MESSAGE))
+      validate(need(has_data(series()), NO_DATA_MESSAGE))
       chart_fn(series())
     })
   }
@@ -657,10 +684,11 @@ server <- function(input, output, session) {
         paste0(product, "_servers"),
         function() usage_servers_series(tables()$servers, product),
         function(series) {
-          # first day of the window to the last day the chart can show
-          usage_servers_chart(series, x_range = c(months()[1], today() - 1))
+          # The last complete UTC day ends at midnight on the as-of date.
+          usage_servers_chart(series, x_range = c(months()[1], today()))
         },
-        stacked = TRUE
+        stacked = TRUE,
+        has_data = function(series) nrow(series) > 0
       )
     })
   }
@@ -675,7 +703,7 @@ server <- function(input, output, session) {
   # The export is the same list of tables the charts draw from.
   output$download_data <- downloadHandler(
     filename = function() {
-      paste0("chronicle-usage-", format(Sys.Date(), "%Y-%m-%d"), ".json")
+      paste0("chronicle-usage-", format(today(), "%Y-%m-%d"), ".json")
     },
     content = function(file) chronicle_usage_to_json(tables(), file),
     contentType = "application/json"

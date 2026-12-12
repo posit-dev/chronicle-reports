@@ -7,17 +7,15 @@
 chronicle_sample_data(refresh = FALSE, base_path = NULL)
 }
 \arguments{
-\item{refresh}{Logical. If TRUE, regenerate sample data even if cached.
-Default is FALSE. When FALSE, the function reuses existing valid data for
-both default temp directories and custom paths. When TRUE, data is always
-regenerated to ensure freshness.}
+\item{refresh}{Logical. If TRUE, replace the entire sample directory and
+regenerate its data. Default is FALSE.}
 
 \item{base_path}{Character path to directory where sample data should be
 created. If NULL (default), creates in a temporary directory that is
 cached and automatically cleaned up at session end. If specified, creates
-data at the given path with no automatic cleanup. When \code{refresh=FALSE}
-and the directory exists, the function validates the structure and reuses
-existing data if valid, otherwise regenerates.}
+data at the given path with no automatic cleanup. With the default
+\code{refresh = FALSE}, supply an empty directory, a new path, or an
+existing sample with the current data structure.}
 }
 \value{
 Character path to the sample Chronicle data directory

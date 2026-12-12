@@ -211,13 +211,17 @@ test_that("the chunked heartbeat read equals counting all heartbeats at once", {
     beats("x", "2026-08-14 13:00:00", "2026-10-20 08:00:00", "p2", by = 290),
     # p3 is silent for all of February, then comes back
     beats("y", "2025-12-10 00:00:00", "2026-01-31 23:55:00", "p3"),
-    beats("y", "2026-03-01 00:10:00", "2026-03-02 00:00:00", "p3")
+    beats("y", "2026-03-01 00:10:00", "2026-03-02 00:00:00", "p3"),
+    # p4 is down when the reporting window opens on December 1
+    beats("z", "2025-11-25 12:00:00", "2025-11-25 12:00:00", "p4"),
+    beats("z", "2025-12-04 12:00:00", "2025-12-04 12:00:00", "p4")
   )
   hb <- hb[!hb$timestamp %in% outage, ]
 
   path <- withr::local_tempdir()
   write_usage_heartbeats(hb, path, "connect/heartbeats")
-  chunked <- usage_read_heartbeats("connect", path, window, today)
+  ds <- chronicle_data("connect/heartbeats", path)
+  chunked <- usage_read_heartbeats(ds, "connect", window, today)
 
   whole <- usage_server_counts(hb, window[1], today - 1) |>
     dplyr::mutate(product = "connect", .after = "date")
@@ -241,6 +245,61 @@ test_that("the chunked heartbeat read equals counting all heartbeats at once", {
   expect_true(all(p3$servers_max[february] == 0))
   expect_equal(min(chunked$date[chunked$product_id == "p2"]), d("2026-08-14"))
   expect_equal(max(chunked$date[chunked$product_id == "p2"]), d("2026-10-20"))
+  p4 <- chunked[chunked$product_id == "p4", ]
+  expect_equal(p4$servers_min, rep(0, 4))
+  expect_equal(p4$servers_max, c(0, 0, 0, 1))
+})
+
+test_that("a host name in two environments counts as two servers", {
+  path <- withr::local_tempdir()
+  day <- d("2026-11-01")
+  hb <- beats("server01", "2026-11-01 00:00:00", "2026-11-01 23:55:00", "")
+  rows <- dplyr::bind_rows(
+    dplyr::mutate(hb, environment = "production"),
+    dplyr::mutate(hb, environment = "staging")
+  )
+  write_usage_heartbeats(rows, path, "connect/heartbeats")
+  ds <- chronicle_data("connect/heartbeats", path)
+  counts <- usage_read_heartbeats(ds, "connect", c(day, day), day + 1)
+  expect_equal(counts$servers_min, 2)
+  expect_equal(counts$servers_max, 2)
+  expect_false("environment" %in% names(counts))
+})
+
+test_that("new heartbeat partitions preserve license and environment", {
+  path <- withr::local_tempdir()
+  metric <- "connect/heartbeats"
+  old <- beats("shared", "2024-01-01", "2024-01-01")
+  write_usage_heartbeats(old[c("timestamp", "host_name")], path, metric)
+
+  current <- beats("shared", "2026-11-01", "2026-11-01")
+  rows <- dplyr::bind_rows(
+    dplyr::mutate(current, environment = "production"),
+    dplyr::mutate(current, environment = "staging"),
+    dplyr::mutate(current, product_id = "p2", environment = "production")
+  )
+  write_usage_heartbeats(rows, path, metric)
+  counts <- chronicle_usage_data(path, today = d("2026-11-02"))$servers
+  expect_equal(counts$product_id, c("p1", "p2"))
+  expect_equal(counts$servers_max, c(2, 1))
+})
+
+test_that("undated heartbeats leave valid licenses' server counts intact", {
+  path <- withr::local_tempdir()
+  day <- d("2026-11-01")
+  valid <- beats("a", "2026-11-01", "2026-11-01")
+  rows <- dplyr::bind_rows(
+    valid,
+    dplyr::mutate(valid, timestamp = as.POSIXct(NA)),
+    dplyr::mutate(valid, timestamp = as.POSIXct(NA), product_id = "p2")
+  )
+  expected <- usage_server_counts(valid, day, day)
+  expect_equal(usage_server_counts(rows, day, day), expected)
+
+  rows$date <- day
+  write_sample_parquet_internal(rows, path, "workbench/heartbeats")
+  counts <- chronicle_usage_data(path, today = day + 1)$servers
+  expect_equal(dplyr::select(counts, -"product"), expected)
 })
 
 test_that("column types do not depend on the number of windows", {

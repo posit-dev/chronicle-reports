@@ -121,27 +121,6 @@ test_that("stacked charts get taller with more product ids", {
   expect_equal(env$usage_panel_height(four), 4 * env$PANEL_HEIGHT)
 })
 
-test_that("the y-axis title names the product id, except when there are none", {
-  env <- source_usage_app()
-  title <- env$usage_panel_y_title
-
-  # no product ids at all: just the metric
-  expect_equal(
-    title("(unspecified)", "(unspecified)", "Deployments"),
-    "Deployments"
-  )
-  expect_equal(title("(unspecified)", "(unspecified)"), "")
-
-  # real ids: each panel is labelled, including "(unspecified)" next to them
-  expect_equal(title("p1", "p1", "Deployments"), "p1<br>Deployments")
-  ids <- c("(unspecified)", "p1")
-  expect_equal(
-    title("(unspecified)", ids, "Deployments"),
-    "(unspecified)<br>Deployments"
-  )
-  expect_equal(title("p1", ids, "Deployments"), "p1<br>Deployments")
-})
-
 test_that("a stacked chart without product ids has a plain y-axis title", {
   env <- source_usage_app()
   months <- as.Date(c("2026-10-01", "2026-11-01"))
@@ -160,6 +139,7 @@ test_that("a stacked chart without product ids has a plain y-axis title", {
   ))
   title <- chart$x$layout$yaxis$title
   expect_equal(if (is.list(title)) title$text else title, "Deployments")
+  expect_length(chart$x$layout$annotations, 0L)
 })
 
 test_that("charts build for several product ids", {
@@ -333,7 +313,7 @@ test_that("a report rebuilt from an export flags the export's month, not today's
     env$usage_month_labels(months, today = as.Date("2026-10-20")),
     c("Oct 2026*", "Nov 2026")
   )
-  expect_equal(env$usage_as_of(list()), Sys.Date())
+  expect_equal(env$usage_as_of(list()), lubridate::today("UTC"))
 })
 
 test_that("groups beyond the palette are folded into Other", {
@@ -374,7 +354,7 @@ test_that("groups within the palette are left alone", {
   expect_setequal(out$app_mode, c("shiny", "quarto"))
 })
 
-test_that("usage_servers_series filters by product and adds value", {
+test_that("usage_servers_series filters and sorts daily counts by product", {
   env <- source_usage_app()
   data <- dplyr::tibble(
     date = as.Date(c("2026-11-02", "2026-11-01", "2026-11-01")),
@@ -388,8 +368,7 @@ test_that("usage_servers_series filters by product and adds value", {
   out <- env$usage_servers_series(data, "connect")
 
   expect_equal(out$product_id, c("p1", "p2"))
-  expect_equal(out$value, c(2, 3))
-  expect_true(env$usage_has_data(out))
+  expect_equal(out$servers_max, c(2, 3))
 })
 
 test_that("usage_servers_chart draws a band and a median line per id", {
@@ -412,6 +391,15 @@ test_that("usage_servers_chart draws a band and a median line per id", {
   expect_no_match(json, '"dash":"dash"', fixed = TRUE)
   expect_match(json, "Min", fixed = TRUE)
   expect_match(json, "Max", fixed = TRUE)
+  edges <- Filter(function(t) identical(t$name, "Min to max"), chart$x$data)
+  expect_length(edges, 4L)
+  expect_true(all(vapply(
+    edges,
+    function(t) {
+      identical(t$line$color, env$BRAND_COLORS$GRAY_BODY) && t$line$width > 0
+    },
+    logical(1)
+  )))
 })
 
 test_that("usage_servers_chart spans the x_range it is given", {
@@ -436,6 +424,7 @@ test_that("usage_servers_chart spans the x_range it is given", {
     unlist(chart$x$layout$xaxis$range),
     c("2025-12-01", "2026-11-05")
   )
+  expect_false("tickvals" %in% names(chart$x$layout$xaxis))
 })
 
 test_that("usage_servers_chart marks the points of a short series", {
@@ -458,6 +447,11 @@ test_that("usage_servers_chart marks the points of a short series", {
 
   # p1 has a single day, which a line alone does not draw
   expect_equal(modes("Median"), c("lines+markers", "lines"))
+  range <- Filter(function(t) identical(t$name, "Min to max"), chart$x$data)[[
+    1
+  ]]
+  expect_equal(as.numeric(stats::na.omit(range$y)), c(1, 2))
+  expect_equal(range$x[1], range$x[2])
 })
 
 # The servers cards only render when there is heartbeat data for the product
@@ -473,6 +467,72 @@ servers_rows <- function(products) {
   )
 }
 
+test_that("a one-day export uses the full UTC day for the server chart", {
+  env <- source_usage_app()
+  day <- as.Date("2026-11-01")
+  tables <- usage_empty_tables(rep(day, 2))
+  tables$servers <- servers_rows("connect")
+  attr(tables, "as_of") <- day + 1
+  file <- withr::local_tempfile(fileext = ".json")
+  chronicle_usage_to_json(tables, file)
+  withr::local_envvar(c(CHRONICLE_USAGE_FILE = file))
+  shiny::testServer(env$server, {
+    axis <- jsonlite::fromJSON(output$connect_servers)$x$layout$xaxis
+    expect_equal(axis$range, c("2026-11-01", "2026-11-02"))
+    expect_equal(axis$tickvals, "2026-11-01")
+  })
+})
+
+test_that("daily server dates supply missing month bounds in an export", {
+  env <- source_usage_app()
+  tables <- usage_empty_tables()
+  tables$servers <- servers_rows(c("connect", "connect"))
+  tables$servers$date <- as.Date(c("2026-09-30", "2026-11-03"))
+  attr(tables, "as_of") <- as.Date("2026-11-04")
+  file <- withr::local_tempfile(fileext = ".json")
+  chronicle_usage_to_json(tables, file)
+  withr::local_envvar(c(CHRONICLE_USAGE_FILE = file))
+  shiny::testServer(env$server, {
+    expect_equal(months(), as.Date(c("2026-09-01", "2026-10-01", "2026-11-01")))
+    axis <- jsonlite::fromJSON(output$connect_servers)$x$layout$xaxis
+    expect_equal(axis$range, c("2026-09-01", "2026-11-04"))
+  })
+})
+
+test_that("each product panel has its own horizontal heading", {
+  env <- source_usage_app()
+  ids <- c("(unspecified)", "78e6386b-9837-4a86-995a-b6cbdcf71fa8")
+  data <- servers_rows(rep("connect", length(ids)))
+  data$product_id <- ids
+  layout <- plotly::plotly_build(env$usage_servers_chart(data))$x$layout
+  headings <- layout$annotations
+  expect_equal(vapply(headings, function(a) a$text, ""), ids)
+  expect_equal(
+    vapply(headings, function(a) a$y, 0),
+    c(layout$yaxis$domain[2], layout$yaxis2$domain[2])
+  )
+  expect_true(all(vapply(
+    headings,
+    function(a) is.null(a$textangle) || a$textangle == 0,
+    logical(1)
+  )))
+})
+
+test_that("a dozen server panels each retain room for their daily series", {
+  env <- source_usage_app()
+  series <- servers_rows("connect")[rep(1, 12), ]
+  series$product_id <- paste0("p", seq_len(nrow(series)))
+  chart <- plotly::plotly_build(env$usage_servers_chart(series))
+  axes <- chart$x$layout[grep("^yaxis[0-9]*$", names(chart$x$layout))]
+  expect_length(axes, 12)
+  fractions <- vapply(
+    axes,
+    function(axis) diff(unlist(axis$domain)),
+    numeric(1)
+  )
+  expect_gt(min(fractions) * env$usage_panel_height(series), 150)
+})
+
 # Export the fixture with its servers table replaced, and return the file
 usage_export_file_with_servers <- function(servers, frame = parent.frame()) {
   tables <- usage_export_file(frame)$tables
@@ -481,6 +541,17 @@ usage_export_file_with_servers <- function(servers, frame = parent.frame()) {
   chronicle_usage_to_json(tables, file)
   file
 }
+
+test_that("a server series with only recorded outage days is plotted", {
+  env <- source_usage_app()
+  servers <- servers_rows("connect")
+  servers$servers_min <- servers$servers_max <- servers$servers_median <- 0
+  file <- usage_export_file_with_servers(servers)
+  withr::local_envvar(c(CHRONICLE_USAGE_FILE = file))
+  shiny::testServer(env$server, {
+    expect_no_error(output$connect_servers)
+  })
+})
 
 test_that("usage_has_servers is TRUE only for products with servers rows", {
   env <- source_usage_app()

@@ -16,6 +16,9 @@ collect_raw <- function(metric) {
   dplyr::collect(chronicle_raw_data(metric, sample_path))
 }
 
+sample_today <- max(collect_curated("connect/user_totals")$date) + 1
+sample_usage <- chronicle_usage_data(sample_path, today = sample_today)
+
 test_that("the sample covers about six months of daily data", {
   hits <- collect_curated("connect/content_hits_totals_by_user")
   dates <- sort(unique(hits$date))
@@ -132,8 +135,7 @@ test_that("content last_deployed_time agrees with the deployment events", {
 })
 
 test_that("activity grows over the period", {
-  tables <- chronicle_usage_data(sample_path)
-  users <- tables$active_users
+  users <- sample_usage$active_users
 
   for (product in c("connect", "workbench")) {
     by_month <- tapply(
@@ -146,7 +148,7 @@ test_that("activity grows over the period", {
 })
 
 test_that("the usage report has data in every table across several months", {
-  tables <- chronicle_usage_data(sample_path)
+  tables <- sample_usage
 
   for (name in setdiff(names(tables), "servers")) {
     expect_gte(length(unique(tables[[name]]$month)), 6, label = name)
@@ -178,7 +180,7 @@ test_that("a short span is still available for fast tests", {
   expect_true("product_id" %in% names(hits))
 })
 
-test_that("a sample without publish events is regenerated, not reused", {
+test_that("a complete sample includes publish events and both heartbeat datasets", {
   path <- withr::local_tempdir()
   dir.create(file.path(path, "curated", "v2", "connect"), recursive = TRUE)
   for (product in c("connect", "workbench")) {
@@ -196,14 +198,26 @@ test_that("a sample without publish events is regenerated, not reused", {
   expect_true(validate_sample_data_structure(path))
 })
 
-test_that("a sample without heartbeats is regenerated, not reused", {
+test_that("opening an older custom sample preserves its contents", {
   path <- withr::local_tempdir()
   dir.create(file.path(path, "curated", "v2", "connect"), recursive = TRUE)
   dir.create(
     file.path(path, "daily", "v2", "connect_content_published"),
     recursive = TRUE
   )
-  expect_false(validate_sample_data_structure(path))
+  saved <- file.path(path, "my-report.json")
+  writeLines("{}", saved)
+  expect_error(chronicle_sample_data(base_path = path), "empty directory")
+  expect_identical(readLines(saved), "{}")
+  expect_true(dir.exists(file.path(path, "daily", "v2", "connect_content_published")))
+})
+
+test_that("custom samples remain separate from the session's default sample", {
+  expect_identical(chronicle_sample_data(base_path = sample_path), sample_path)
+  expect_identical(
+    chronicle_sample_data(),
+    file.path(tempdir(), "chronicle-sample-data")
+  )
 })
 
 test_that("the sample has heartbeats for both products", {
@@ -225,7 +239,7 @@ test_that("the sample has heartbeats for both products", {
 })
 
 test_that("the sample Workbench servers have a four-day outage", {
-  servers <- chronicle_usage_data(sample_path)$servers
+  servers <- sample_usage$servers
   s <- servers[servers$product == "workbench", ]
   last_day <- s[s$date == max(s$date), ]
   current <- s[s$product_id == last_day$product_id[last_day$servers_max > 0], ]
@@ -245,7 +259,7 @@ test_that("the sample Workbench servers have a four-day outage", {
 })
 
 test_that("the sample servers show an outage, an extra host and a churn day", {
-  servers <- chronicle_usage_data(sample_path)$servers
+  servers <- sample_usage$servers
 
   expect_gt(nrow(servers), 0)
   for (p in c("connect", "workbench")) {

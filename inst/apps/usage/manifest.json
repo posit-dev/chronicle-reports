@@ -451,7 +451,7 @@
         "BugReports": "https://github.com/posit-dev/chronicle-reports/issues",
         "Depends": "R (>= 4.2.0)",
         "Imports": "arrow, bsicons, bslib, charlatan, connectapi, dplyr (>=\n1.1.0), DT, ggplot2, glue, jsonlite, lubridate, plotly, rlang,\nshiny, shinycssloaders, tidyr, withr (>= 3.0.2)",
-        "Suggests": "devtools (>= 2.4.6), shinytest2, testthat (>= 3.0.0), tibble\n(>= 3.3.0)",
+        "Suggests": "devtools (>= 2.4.6), rmarkdown, shinytest2, testthat (>=\n3.0.0), tibble (>= 3.3.0), xml2",
         "Encoding": "UTF-8",
         "Roxygen": "list(markdown = TRUE)",
         "Config/testthat/edition": "3",
@@ -461,17 +461,17 @@
         "RemoteHost": "api.github.com",
         "RemoteRepo": "chronicle-reports",
         "RemoteUsername": "posit-dev",
-        "RemoteRef": "dev",
-        "RemoteSha": "97b9071f78e92fc6083259b1e391f33816f2b085",
+        "RemoteRef": "559b71ab739d9b46ea9f32354104d4f97826952b",
+        "RemoteSha": "559b71ab739d9b46ea9f32354104d4f97826952b",
         "GithubRepo": "chronicle-reports",
         "GithubUsername": "posit-dev",
-        "GithubRef": "dev",
-        "GithubSHA1": "97b9071f78e92fc6083259b1e391f33816f2b085",
+        "GithubRef": "559b71ab739d9b46ea9f32354104d4f97826952b",
+        "GithubSHA1": "559b71ab739d9b46ea9f32354104d4f97826952b",
         "NeedsCompilation": "no",
-        "Packaged": "2026-12-10 15:39:06 UTC; root",
+        "Packaged": "2026-12-12 01:26:43 UTC; root",
         "Author": "Mark Tucker [aut, cre],\n  Matt Urbina [aut],\n  Tim Margheim [aut],\n  Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
         "Maintainer": "Mark Tucker <mark.tucker@posit.co>",
-        "Built": "R 4.5.3; ; 2026-12-10 15:39:06 UTC; unix"
+        "Built": "R 4.6.2; ; 2026-12-12 01:26:44 UTC; unix"
       }
     },
     "cli": {
@@ -2471,13 +2471,19 @@
   },
   "files": {
     "app.R": {
-      "checksum": "9e976f7c68808117b46d47b5e52111ea"
+      "checksum": "ad91eab4ca2be2e1ee1a72d291896058"
     },
     "renv.lock": {
-      "checksum": "c00c0b35a9f5915ade326aed38e2d242"
+      "checksum": "78da12577b8a9e8203601ea3265799a7"
+    },
+    "www/fonts/OpenSans-OFL.txt": {
+      "checksum": "925fdc2893725d6f20ee2830a9829569"
     },
     "www/fonts/OpenSans.ttf": {
       "checksum": "97ccbcb8af5e377bc805698838e381fe"
+    },
+    "www/fonts/SourceCodePro-OFL.txt": {
+      "checksum": "e50ef7d55ba610ce6855f20f660d0955"
     },
     "www/fonts/SourceCodePro.ttf": {
       "checksum": "270ac867bd41054c658e8622d6259580"
@@ -2486,7 +2492,7 @@
       "checksum": "1970cfad259537c1c4be5d5ee0bc846a"
     },
     "www/posit-tokens.css": {
-      "checksum": "47c2c5a1273a1d9005e71d1346265e1e"
+      "checksum": "bbff964f2dedb91f6755bed202699181"
     },
     "www/usage.css": {
       "checksum": "b823013040db4b115e5fe59ac367ccb5"
