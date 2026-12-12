@@ -424,6 +424,7 @@ test_that("usage_servers_chart spans the x_range it is given", {
     unlist(chart$x$layout$xaxis$range),
     c("2025-12-01", "2026-11-05")
   )
+  expect_false("tickvals" %in% names(chart$x$layout$xaxis))
 })
 
 test_that("usage_servers_chart marks the points of a short series", {

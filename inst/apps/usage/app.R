@@ -341,10 +341,13 @@ usage_servers_chart <- function(
   x_range = NULL
 ) {
   dates <- as.Date(x_range)
-  day_tick <- if (length(dates) == 2L && dates[2] == dates[1] + 1) {
-    as.character(dates[1])
+  xaxis <- list(title = "", type = "date", fixedrange = TRUE)
+  if (length(dates) == 2L) {
+    xaxis$range <- as.character(dates)
+    if (dates[2] == dates[1] + 1) {
+      xaxis$tickvals <- as.character(dates[1])
+    }
   }
-  x_range <- if (length(dates)) as.character(dates)
   product_ids <- sort(unique(series$product_id))
   band_color <- grDevices::adjustcolor(BRAND_COLORS$BLUE, alpha.f = 0.2)
   band_edge <- list(color = BRAND_COLORS$GRAY_BODY, width = 1.5)
@@ -413,13 +416,7 @@ usage_servers_chart <- function(
       ) |>
       usage_brand_layout() |>
       plotly::layout(
-        xaxis = list(
-          title = "",
-          type = "date",
-          range = x_range,
-          tickvals = day_tick,
-          fixedrange = TRUE
-        ),
+        xaxis = xaxis,
         yaxis = list(
           title = y_title,
           rangemode = "tozero",

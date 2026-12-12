@@ -125,7 +125,7 @@ chronicle_sample_data <- function(refresh = FALSE, base_path = NULL) {
       return(sample_dir)
     }
     if (refresh || is.null(base_path)) {
-      if (unlink(sample_dir, recursive = TRUE, expand = FALSE) != 0L) {
+      if (unlink(path.expand(sample_dir), recursive = TRUE, expand = FALSE) != 0L) {
         stop("Could not replace sample directory: ", sample_dir, call. = FALSE)
       }
     } else if (
