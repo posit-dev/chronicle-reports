@@ -81,11 +81,14 @@ load_usage_tables <- function() {
 usage_window_months <- function(tables) {
   window <- attr(tables, "window")
   if (is.null(window)) {
-    all_months <- do.call(c, lapply(tables, function(tbl) tbl$month))
-    if (length(all_months) == 0) {
+    dates <- do.call(c, lapply(tables, function(tbl) {
+      if ("month" %in% names(tbl)) tbl$month else tbl$date
+    }))
+    dates <- dates[!is.na(dates)]
+    if (length(dates) == 0L) {
       return(as.Date(character()))
     }
-    window <- range(all_months)
+    window <- lubridate::floor_date(range(dates), "month")
   }
   seq(window[1], window[2], by = "month")
 }
@@ -342,7 +345,7 @@ usage_servers_chart <- function(
 ) {
   dates <- as.Date(x_range)
   xaxis <- list(title = "", type = "date", fixedrange = TRUE)
-  if (length(dates) == 2L) {
+  if (length(dates) == 2L && !anyNA(dates)) {
     xaxis$range <- as.character(dates)
     if (dates[2] == dates[1] + 1) {
       xaxis$tickvals <- as.character(dates[1])

@@ -483,6 +483,22 @@ test_that("a one-day export uses the full UTC day for the server chart", {
   })
 })
 
+test_that("daily server dates supply missing month bounds in an export", {
+  env <- source_usage_app()
+  tables <- usage_empty_tables()
+  tables$servers <- servers_rows(c("connect", "connect"))
+  tables$servers$date <- as.Date(c("2026-09-30", "2026-11-03"))
+  attr(tables, "as_of") <- as.Date("2026-11-04")
+  file <- withr::local_tempfile(fileext = ".json")
+  chronicle_usage_to_json(tables, file)
+  withr::local_envvar(c(CHRONICLE_USAGE_FILE = file))
+  shiny::testServer(env$server, {
+    expect_equal(months(), as.Date(c("2026-09-01", "2026-10-01", "2026-11-01")))
+    axis <- jsonlite::fromJSON(output$connect_servers)$x$layout$xaxis
+    expect_equal(axis$range, c("2026-09-01", "2026-11-04"))
+  })
+})
+
 test_that("each product panel has its own horizontal heading", {
   env <- source_usage_app()
   ids <- c("(unspecified)", "78e6386b-9837-4a86-995a-b6cbdcf71fa8")
