@@ -49,9 +49,11 @@ usage_server_counts <- function(
     servers_median = numeric()
   )
 
+  if (!"environment" %in% names(heartbeats)) {
+    heartbeats$environment <- rep("", nrow(heartbeats))
+  }
   beats <- heartbeats |>
-    dplyr::filter(!is.na(.data$host_name), .data$host_name != "") |>
-    usage_with_defaults(list(environment = "")) |>
+    dplyr::filter(!is.na(.data$timestamp), .data$host_name != "") |>
     dplyr::mutate(
       environment = dplyr::coalesce(.data$environment, ""),
       window = usage_heartbeat_window(.data$timestamp)
@@ -162,11 +164,12 @@ usage_server_counts <- function(
 #' @param heartbeats Heartbeat rows as a data frame or an arrow query, with
 #'   `timestamp`, `host_name` and an unlabelled `product_id`.
 #' @return A tibble with the labelled `product_id` and the timestamps of its
-#'   `first` and `last` heartbeat. Rows without a host name are ignored.
+#'   `first` and `last` heartbeat. Rows without a host name or timestamp are
+#'   ignored.
 #' @noRd
 usage_heartbeat_bounds <- function(heartbeats) {
   bounds <- heartbeats |>
-    dplyr::filter(!is.na(.data$host_name), .data$host_name != "") |>
+    dplyr::filter(!is.na(.data$timestamp), .data$host_name != "") |>
     dplyr::group_by(.data$product_id) |>
     dplyr::summarise(
       first = min(.data$timestamp),
@@ -229,7 +232,7 @@ usage_read_heartbeats <- function(ds, product, window, today) {
   }
 
   ds <- ds |>
-    usage_with_defaults(list(product_id = "")) |>
+    usage_optional_strings(c("product_id", "environment")) |>
     dplyr::filter(.data$date <= !!as.Date(today))
   bounds <- usage_heartbeat_bounds(ds)
   if (nrow(bounds) == 0) {
@@ -242,17 +245,9 @@ usage_read_heartbeats <- function(ds, product, window, today) {
     to <- chunks$to[i]
     beats <- ds |>
       dplyr::filter(.data$date >= !!(from - 1), .data$date <= !!to) |>
-      dplyr::select(
-        "timestamp",
-        "host_name",
-        "product_id",
-        dplyr::any_of("environment")
-      ) |>
+      dplyr::select("timestamp", "host_name", "product_id", "environment") |>
       dplyr::collect() |>
-      dplyr::mutate(
-        # as.character() keeps the type when the chunk has no rows
-        product_id = as.character(usage_label_product(.data$product_id))
-      )
+      dplyr::mutate(product_id = usage_label_product(.data$product_id))
     usage_server_counts(beats, from, to, bounds)
   })
   counts <- dplyr::bind_rows(empty[0, setdiff(names(empty), "product")], counts)

@@ -266,6 +266,42 @@ test_that("a host name in two environments counts as two servers", {
   expect_false("environment" %in% names(counts))
 })
 
+test_that("new heartbeat partitions preserve license and environment", {
+  path <- withr::local_tempdir()
+  metric <- "connect/heartbeats"
+  old <- beats("shared", "2024-01-01", "2024-01-01")
+  write_usage_heartbeats(old[c("timestamp", "host_name")], path, metric)
+
+  current <- beats("shared", "2026-11-01", "2026-11-01")
+  rows <- dplyr::bind_rows(
+    dplyr::mutate(current, environment = "production"),
+    dplyr::mutate(current, environment = "staging"),
+    dplyr::mutate(current, product_id = "p2", environment = "production")
+  )
+  write_usage_heartbeats(rows, path, metric)
+  counts <- chronicle_usage_data(path, today = d("2026-11-02"))$servers
+  expect_equal(counts$product_id, c("p1", "p2"))
+  expect_equal(counts$servers_max, c(2, 1))
+})
+
+test_that("undated heartbeats leave valid licenses' server counts intact", {
+  path <- withr::local_tempdir()
+  day <- d("2026-11-01")
+  valid <- beats("a", "2026-11-01", "2026-11-01")
+  rows <- dplyr::bind_rows(
+    valid,
+    dplyr::mutate(valid, timestamp = as.POSIXct(NA)),
+    dplyr::mutate(valid, timestamp = as.POSIXct(NA), product_id = "p2")
+  )
+  expected <- usage_server_counts(valid, day, day)
+  expect_equal(usage_server_counts(rows, day, day), expected)
+
+  rows$date <- day
+  write_sample_parquet_internal(rows, path, "workbench/heartbeats")
+  counts <- chronicle_usage_data(path, today = day + 1)$servers
+  expect_equal(dplyr::select(counts, -"product"), expected)
+})
+
 test_that("column types do not depend on the number of windows", {
   classes <- function(x) vapply(x, function(col) class(col)[1], "")
   empty <- usage_server_counts(

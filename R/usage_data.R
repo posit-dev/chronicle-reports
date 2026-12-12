@@ -44,13 +44,15 @@ usage_window <- function(months, today) {
 #' @noRd
 usage_label_product <- function(x) {
   x <- as.character(x)
-  ifelse(is.na(x) | x == "", USAGE_UNSPECIFIED_PRODUCT, x)
+  x[is.na(x) | x == ""] <- USAGE_UNSPECIFIED_PRODUCT
+  x
 }
 
 #' @noRd
 usage_label_app_mode <- function(x) {
   x <- as.character(x)
-  ifelse(is.na(x) | x == "", USAGE_UNKNOWN_APP_MODE, x)
+  x[is.na(x) | x == ""] <- USAGE_UNKNOWN_APP_MODE
+  x
 }
 
 #' Empty versions of the five report tables
@@ -96,13 +98,20 @@ usage_empty_tables <- function(window = NULL) {
   tables
 }
 
-#' Add constant columns that older datasets may not have
+#' Read optional text columns across Parquet schema versions
 #' @noRd
-usage_with_defaults <- function(ds, defaults) {
-  for (col in setdiff(names(defaults), names(ds))) {
-    ds <- dplyr::mutate(ds, !!!stats::setNames(list(defaults[[col]]), col))
+usage_optional_strings <- function(ds, columns) {
+  missing <- setdiff(columns, names(ds))
+  if (!length(missing)) {
+    return(ds)
   }
-  ds
+  # Arrow infers the schema from the first file. Request known optional fields
+  # so later files retain their values and older files supply nulls.
+  schema <- ds$schema
+  for (col in missing) {
+    schema <- schema$AddField(length(schema), arrow::field(col, arrow::utf8()))
+  }
+  ds$WithSchema(schema)
 }
 
 #' Count distinct users per month and product
@@ -136,7 +145,7 @@ usage_read_connect_hits <- function(ds, dates) {
   }
 
   ds <- ds |>
-    usage_with_defaults(list(product_id = "", app_mode = "")) |>
+    usage_optional_strings(c("product_id", "app_mode")) |>
     dplyr::filter(.data$date >= !!dates[1], .data$date <= !!dates[2]) |>
     dplyr::mutate(
       authenticated = !is.na(.data$user_guid) & .data$user_guid != ""
@@ -213,14 +222,15 @@ usage_read_connect_deployments <- function(published, base_path, dates) {
   year_since <- as.integer(format(dates[1], "%Y"))
 
   published <- published |>
-    usage_with_defaults(list(product_id = "")) |>
+    usage_optional_strings("product_id") |>
     dplyr::filter(
       .data$Year >= !!year_since,
       .data$timestamp >= !!since,
       .data$timestamp < !!until
     ) |>
     dplyr::select("timestamp", "product_id", "content_guid") |>
-    dplyr::collect()
+    dplyr::collect() |>
+    dplyr::mutate(product_id = usage_label_product(.data$product_id))
   if (nrow(published) == 0) {
     return(empty)
   }
@@ -236,7 +246,7 @@ usage_read_connect_deployments <- function(published, base_path, dates) {
     )
   } else {
     types |>
-      usage_with_defaults(list(product_id = "")) |>
+      usage_optional_strings(c("product_id", "app_mode")) |>
       dplyr::filter(
         .data$Year >= !!year_since,
         .data$timestamp >= !!since,
@@ -246,6 +256,7 @@ usage_read_connect_deployments <- function(published, base_path, dates) {
       ) |>
       dplyr::select("timestamp", "product_id", "guid", "app_mode") |>
       dplyr::collect() |>
+      dplyr::mutate(product_id = usage_label_product(.data$product_id)) |>
       dplyr::group_by(.data$product_id, .data$guid) |>
       dplyr::slice_max(.data$timestamp, n = 1, with_ties = FALSE) |>
       dplyr::ungroup() |>
@@ -256,7 +267,6 @@ usage_read_connect_deployments <- function(published, base_path, dates) {
     dplyr::left_join(latest, by = c("product_id", "content_guid")) |>
     dplyr::mutate(
       month = usage_month(.data$timestamp),
-      product_id = usage_label_product(.data$product_id),
       app_mode = usage_label_app_mode(.data$app_mode)
     ) |>
     dplyr::group_by(.data$month, .data$product_id, .data$app_mode) |>
@@ -278,7 +288,7 @@ usage_read_workbench_sessions <- function(ds, dates) {
   }
 
   ds <- ds |>
-    usage_with_defaults(list(product_id = "")) |>
+    usage_optional_strings("product_id") |>
     dplyr::filter(
       .data$date >= !!dates[1],
       .data$date <= !!dates[2],

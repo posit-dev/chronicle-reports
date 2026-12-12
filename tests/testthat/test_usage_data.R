@@ -181,6 +181,31 @@ test_that("an empty product_id is labelled rather than dropped", {
   )
 })
 
+test_that("legacy partitions preserve newer monthly usage fields", {
+  path <- create_usage_fixture(withr::local_tempdir())
+  expected <- chronicle_usage_data(path, today = USAGE_TEST_TODAY)
+  for (metric in c(
+    "connect/content_hits_totals_by_user",
+    "workbench/session_start_totals_by_user"
+  )) {
+    legacy <- dplyr::collect(chronicle_data(metric, path))[1, ]
+    legacy$product_id <- NULL
+    legacy$app_mode <- NULL
+    legacy$date <- as.Date("2020-01-01")
+    write_sample_parquet_internal(legacy, path, metric)
+  }
+  for (metric in c("connect_content_published", "connect_contents")) {
+    legacy <- dplyr::collect(chronicle_raw_data(metric, path))[1, ]
+    legacy <- dplyr::select(
+      legacy,
+      -dplyr::any_of(c("product_id", "app_mode", "Year", "Month", "Day"))
+    )
+    legacy$timestamp <- as.POSIXct("2020-01-01", tz = "UTC")
+    write_usage_raw(legacy, path, metric)
+  }
+  expect_equal(chronicle_usage_data(path, today = USAGE_TEST_TODAY), expected)
+})
+
 test_that("missing datasets give empty tables with the right columns", {
   empty <- withr::local_tempdir()
   expect_message(
