@@ -180,7 +180,7 @@ test_that("a short span is still available for fast tests", {
   expect_true("product_id" %in% names(hits))
 })
 
-test_that("a sample without publish events is regenerated, not reused", {
+test_that("a complete sample includes publish events and both heartbeat datasets", {
   path <- withr::local_tempdir()
   dir.create(file.path(path, "curated", "v2", "connect"), recursive = TRUE)
   for (product in c("connect", "workbench")) {
@@ -198,14 +198,26 @@ test_that("a sample without publish events is regenerated, not reused", {
   expect_true(validate_sample_data_structure(path))
 })
 
-test_that("a sample without heartbeats is regenerated, not reused", {
+test_that("opening an older custom sample preserves its contents", {
   path <- withr::local_tempdir()
   dir.create(file.path(path, "curated", "v2", "connect"), recursive = TRUE)
   dir.create(
     file.path(path, "daily", "v2", "connect_content_published"),
     recursive = TRUE
   )
-  expect_false(validate_sample_data_structure(path))
+  saved <- file.path(path, "my-report.json")
+  writeLines("{}", saved)
+  expect_error(chronicle_sample_data(base_path = path), "empty directory")
+  expect_identical(readLines(saved), "{}")
+  expect_true(dir.exists(file.path(path, "daily", "v2", "connect_content_published")))
+})
+
+test_that("custom samples remain separate from the session's default sample", {
+  expect_identical(chronicle_sample_data(base_path = sample_path), sample_path)
+  expect_identical(
+    chronicle_sample_data(),
+    file.path(tempdir(), "chronicle-sample-data")
+  )
 })
 
 test_that("the sample has heartbeats for both products", {
