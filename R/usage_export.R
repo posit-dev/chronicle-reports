@@ -30,7 +30,8 @@ chronicle_usage_to_json <- function(tables, path) {
   if (is.null(as_of)) {
     as_of <- lubridate::today("UTC")
   }
-  rows <- lapply(tables[USAGE_TABLE_NAMES], function(tbl) {
+  rows <- lapply(USAGE_TABLE_NAMES, function(name) {
+    tbl <- tables[[name]]
     if ("month" %in% names(tbl)) {
       tbl$month <- format(tbl$month, "%Y-%m")
     }
@@ -39,6 +40,7 @@ chronicle_usage_to_json <- function(tables, path) {
     }
     as.data.frame(tbl)
   })
+  names(rows) <- USAGE_TABLE_NAMES
 
   export <- list(
     schema_version = USAGE_EXPORT_SCHEMA_VERSION,

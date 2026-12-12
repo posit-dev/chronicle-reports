@@ -136,6 +136,20 @@ test_that("old exports without servers load with it empty", {
   expect_equal(restored$active_users, tables$active_users)
 })
 
+test_that("exporting a pre-heartbeat R object writes a named empty servers table", {
+  tables <- fixture_tables()
+  tables$servers <- NULL
+  file <- withr::local_tempfile(fileext = ".json")
+  chronicle_usage_to_json(tables, file)
+
+  parsed <- jsonlite::read_json(file)
+  expect_identical(names(parsed$tables), c(names(tables), "servers"))
+  expect_identical(parsed$tables$servers, list())
+
+  tables$servers <- usage_empty_tables()$servers
+  expect_equal(chronicle_usage_from_json(file), tables)
+})
+
 test_that("the export contains no host names", {
   tables <- fixture_tables()
   file <- withr::local_tempfile(fileext = ".json")
