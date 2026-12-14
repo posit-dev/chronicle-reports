@@ -206,6 +206,45 @@ test_that("a missing heartbeat dataset gives an empty servers table", {
   expect_equal(names(tables$servers), names(usage_empty_tables()$servers))
 })
 
+test_that("retention can leave empty partition directories alongside usable data", {
+  path <- create_usage_fixture(withr::local_tempdir())
+  files <- list.files(
+    path,
+    pattern = "\\.parquet$",
+    recursive = TRUE,
+    full.names = TRUE
+  )
+  workbench_beats <- files[grepl("/workbench/heartbeats/", files, fixed = TRUE)]
+  snapshots <- files[grepl("/connect_contents/", files, fixed = TRUE)]
+  unlink(c(workbench_beats, snapshots))
+
+  read_usage <- function() {
+    suppressMessages(chronicle_usage_data(path, today = USAGE_TEST_TODAY))
+  }
+  tables <- read_usage()
+  expect_identical(unique(tables$servers$product), "connect")
+  expect_gt(sum(tables$content_hits$hits), 0)
+  expect_identical(unique(tables$content_deployments$app_mode), "unknown")
+
+  unlink(files)
+  expect_true(all(vapply(read_usage(), nrow, integer(1)) == 0))
+  writeLines("corrupt", workbench_beats[1])
+  expect_error(read_usage(), "[Pp]arquet")
+})
+
+test_that("an inaccessible product directory stops a partial usage report", {
+  skip_on_os("windows")
+  path <- create_usage_fixture(withr::local_tempdir())
+  workbench <- file.path(path, "curated/v2/workbench")
+  withr::defer(Sys.chmod(workbench, "0700"))
+  Sys.chmod(workbench, "0000")
+  skip_if(file.access(workbench, 1L) == 0L, "Directory remains accessible")
+  expect_error(
+    chronicle_usage_data(path, today = USAGE_TEST_TODAY),
+    "workbench"
+  )
+})
+
 test_that("an existing heartbeat dataset with no rows in the window is empty", {
   path <- create_usage_fixture()
   on.exit(unlink(path, recursive = TRUE))

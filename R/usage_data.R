@@ -128,7 +128,7 @@ usage_monthly_users <- function(users, product) {
 #' @noRd
 usage_read_connect_hits <- function(base_path, window) {
   empty <- usage_empty_tables()
-  ds <- chronicle_data("connect/content_hits_totals_by_user", base_path)
+  ds <- usage_open_dataset("connect/content_hits_totals_by_user", base_path)
   if (is.null(ds)) {
     return(list(
       active_users = empty$active_users,
@@ -178,22 +178,38 @@ usage_read_connect_hits <- function(base_path, window) {
   )
 }
 
-#' Load a raw daily dataset, or NULL (with a message) when it is absent
+#' Open an optional usage dataset, or return NULL when it has no input files
 #' @noRd
-usage_open_raw <- function(metric, base_path) {
-  path <- chronicle_path(base_path, metric, "daily")
-  if (!chronicle_dataset_exists(path)) {
-    message("Chronicle dataset '", metric, "' not found at ", path)
+usage_open_dataset <- function(metric, base_path, raw = FALSE) {
+  if (raw) {
+    path <- chronicle_path(base_path, metric, "daily")
+    if (!chronicle_dataset_exists(path)) {
+      message("Chronicle dataset '", metric, "' not found at ", path)
+      return(NULL)
+    }
+    dataset <- chronicle_raw_data(metric, base_path)
+  } else {
+    dataset <- chronicle_data(metric, base_path)
+  }
+
+  # Retention can leave the partition directories in place after deleting
+  # their last file. Use Arrow's discovered files so read errors propagate.
+  if (!is.null(dataset) && length(dataset$files) == 0L) {
+    message("No Parquet files remain for Chronicle dataset '", metric, "'.")
     return(NULL)
   }
-  chronicle_raw_data(metric, base_path)
+  dataset
 }
 
 #' Connect deployments from raw publish events, typed by the latest snapshot
 #' @noRd
 usage_read_connect_deployments <- function(base_path, window) {
   empty <- usage_empty_tables()$content_deployments
-  published <- usage_open_raw("connect_content_published", base_path)
+  published <- usage_open_dataset(
+    "connect_content_published",
+    base_path,
+    raw = TRUE
+  )
   if (is.null(published)) {
     return(empty)
   }
@@ -212,7 +228,7 @@ usage_read_connect_deployments <- function(base_path, window) {
 
   # A content item's type can change, so use its most recent snapshot. Content
   # that is in no snapshot (for example, since deleted) has an unknown type.
-  types <- usage_open_raw("connect_contents", base_path)
+  types <- usage_open_dataset("connect_contents", base_path, raw = TRUE)
   latest <- if (is.null(types)) {
     dplyr::tibble(
       product_id = character(),
@@ -257,7 +273,7 @@ usage_read_connect_deployments <- function(base_path, window) {
 #' @noRd
 usage_read_workbench_sessions <- function(base_path, window) {
   empty <- usage_empty_tables()
-  ds <- chronicle_data("workbench/session_start_totals_by_user", base_path)
+  ds <- usage_open_dataset("workbench/session_start_totals_by_user", base_path)
   if (is.null(ds)) {
     return(list(active_users = empty$active_users, sessions = empty$sessions))
   }

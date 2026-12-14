@@ -214,7 +214,7 @@ usage_heartbeat_chunks <- function(first_date, last_date) {
 #' @noRd
 usage_read_heartbeats <- function(product, base_path, window, today) {
   empty <- usage_empty_tables()$servers
-  ds <- chronicle_data(paste0(product, "/heartbeats"), base_path)
+  ds <- usage_open_dataset(paste0(product, "/heartbeats"), base_path)
   if (is.null(ds)) {
     return(empty)
   }
