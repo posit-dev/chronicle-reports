@@ -16,8 +16,9 @@ usage_heartbeat_window <- function(timestamp) {
 
 #' Daily min, max and median of servers running
 #'
-#' @param heartbeats Data frame with `timestamp` (POSIXct), `host_name` and
-#'   `product_id`. Rows before `first_date` may be included so the first window
+#' @param heartbeats Data frame with `timestamp` (POSIXct), `host_name`,
+#'   `product_id` and optional `environment`. Rows before `first_date`
+#'   may be included so the first window
 #'   has its predecessor; they produce no output rows. Rows after `last_date`
 #'   are not counted, but show that the data reaches `last_date`.
 #' @param first_date,last_date Inclusive Date bounds of the returned days.
@@ -48,10 +49,21 @@ usage_server_counts <- function(
     servers_median = numeric()
   )
 
+  if (!"environment" %in% names(heartbeats)) {
+    heartbeats$environment <- rep("", nrow(heartbeats))
+  }
   beats <- heartbeats |>
-    dplyr::filter(!is.na(.data$host_name), .data$host_name != "") |>
-    dplyr::mutate(window = usage_heartbeat_window(.data$timestamp)) |>
-    dplyr::distinct(.data$product_id, .data$host_name, .data$window)
+    dplyr::filter(!is.na(.data$timestamp), .data$host_name != "") |>
+    dplyr::mutate(
+      environment = dplyr::coalesce(.data$environment, ""),
+      window = usage_heartbeat_window(.data$timestamp)
+    ) |>
+    dplyr::distinct(
+      .data$product_id,
+      .data$environment,
+      .data$host_name,
+      .data$window
+    )
 
   if (is.null(bounds)) {
     if (nrow(beats) == 0) {
@@ -104,7 +116,7 @@ usage_server_counts <- function(
     beats,
     dplyr::mutate(beats, window = .data$window + 1)
   ) |>
-    dplyr::distinct(.data$product_id, .data$host_name, .data$window) |>
+    dplyr::distinct() |>
     dplyr::count(.data$product_id, .data$window, name = "servers")
 
   series <- lapply(seq_len(nrow(starts)), function(i) {
@@ -152,11 +164,12 @@ usage_server_counts <- function(
 #' @param heartbeats Heartbeat rows as a data frame or an arrow query, with
 #'   `timestamp`, `host_name` and an unlabelled `product_id`.
 #' @return A tibble with the labelled `product_id` and the timestamps of its
-#'   `first` and `last` heartbeat. Rows without a host name are ignored.
+#'   `first` and `last` heartbeat. Rows without a host name or timestamp are
+#'   ignored.
 #' @noRd
 usage_heartbeat_bounds <- function(heartbeats) {
   bounds <- heartbeats |>
-    dplyr::filter(!is.na(.data$host_name), .data$host_name != "") |>
+    dplyr::filter(!is.na(.data$timestamp), .data$host_name != "") |>
     dplyr::group_by(.data$product_id) |>
     dplyr::summarise(
       first = min(.data$timestamp),
@@ -220,11 +233,8 @@ usage_read_heartbeats <- function(product, base_path, window, today) {
   }
 
   ds <- ds |>
-    usage_optional_strings("product_id") |>
-    dplyr::filter(
-      .data$date >= !!(window[1] - 1),
-      .data$date <= !!as.Date(today)
-    )
+    usage_optional_strings(c("product_id", "environment")) |>
+    dplyr::filter(.data$date <= !!as.Date(today))
   bounds <- usage_heartbeat_bounds(ds)
   if (nrow(bounds) == 0) {
     return(empty)
@@ -236,7 +246,7 @@ usage_read_heartbeats <- function(product, base_path, window, today) {
     to <- chunks$to[i]
     beats <- ds |>
       dplyr::filter(.data$date >= !!(from - 1), .data$date <= !!to) |>
-      dplyr::select("timestamp", "host_name", "product_id") |>
+      dplyr::select("timestamp", "host_name", "product_id", "environment") |>
       dplyr::collect() |>
       dplyr::mutate(product_id = usage_label_product(.data$product_id))
     usage_server_counts(beats, from, to, bounds)

@@ -334,7 +334,9 @@ usage_read_workbench_sessions <- function(base_path, dates) {
 #' The result is the single input the usage report needs, and can be written
 #' to a small file with [chronicle_usage_to_json()].
 #'
-#' Definitions, all per calendar month:
+#' @section How usage is counted:
+#' The first four measures are monthly. Server counts are daily.
+#'
 #' - **Active users**: distinct user ids with at least one authenticated Connect
 #'   content hit, or at least one started Workbench session.
 #' - **Content hits**: hits by authenticated and anonymous visitors. Hits with a
@@ -344,15 +346,20 @@ usage_read_workbench_sessions <- function(base_path, dates) {
 #'   type comes from the latest snapshot of the item in the reporting
 #'   window, through `today`. If the type is unavailable, it is `"unknown"`.
 #' - **Sessions**: started Workbench sessions by IDE (`session_type`).
-#' - **Servers running**: daily, not monthly. Time is cut into 5-minute UTC
-#'   windows and a host is running in a window if it sent a heartbeat in that
-#'   window or the previous one. `servers_min`, `servers_max` and
-#'   `servers_median` are taken over up to 288 windows of the day (fewer on a
-#'   product ID's first day and on the last day with heartbeats). Days run
-#'   through the day before `today`, or through the last day with heartbeats if
-#'   that is earlier; `date` is a UTC day. A product ID has rows only from its
-#'   first to its last heartbeat, so one that stops reporting (an old license)
-#'   has none afterwards; a gap in between reads as 0.
+#' - **Servers running** counts distinct pairs of host name and environment
+#'   for each product ID. For example, `server01` in production and `server01`
+#'   in staging count separately. Missing environment names share one group.
+#'   Heartbeats without a host name or timestamp are ignored.
+#'
+#' Each heartbeat counts for its five-minute UTC window and the next one.
+#' A change in a host's environment label, including adding a previously
+#' missing label, can briefly count the host twice.
+#'
+#' `servers_min`, `servers_max` and `servers_median` summarize up to 288
+#' windows per UTC day. The first and last days can have fewer windows.
+#' Gaps within a product ID's reporting period count as zero once the
+#' previous heartbeat expires. The series ends at most one window after
+#' the last heartbeat for that ID.
 #'
 #' @param base_path Base path to Chronicle data directory
 #' @param months Number of calendar months to include, ending with the month

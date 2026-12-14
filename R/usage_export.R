@@ -6,14 +6,14 @@ USAGE_EXPORT_SCHEMA_VERSION <- 1L
 #' file holds only aggregate counts, keyed by month and `product_id` and, where
 #' the report groups them, `app_mode` and IDE. It also holds daily server
 #' counts keyed by date and `product_id`. It contains no user, content, host or
-#' environment identifiers, so it can be shared without exposing anything
-#' beyond the product id.
+#' environment identifiers.
 #'
 #' The file has everything needed to rebuild the usage report. Read it back
 #' with [chronicle_usage_from_json()].
 #'
 #' @param tables The list returned by [chronicle_usage_data()]. If it lacks
-#'   an `"as_of"` attribute, the export uses the current UTC date.
+#'   an `"as_of"` attribute, the export uses the current UTC date. If the
+#'   list predates server counts, the JSON contains an empty `servers` array.
 #' @param path File to write.
 #'
 #' @return `path`, invisibly.
@@ -31,7 +31,8 @@ chronicle_usage_to_json <- function(tables, path) {
   if (is.null(as_of)) {
     as_of <- lubridate::today("UTC")
   }
-  rows <- lapply(tables[USAGE_TABLE_NAMES], function(tbl) {
+  rows <- lapply(USAGE_TABLE_NAMES, function(name) {
+    tbl <- tables[[name]]
     if ("month" %in% names(tbl)) {
       tbl$month <- format(tbl$month, "%Y-%m")
     }
@@ -40,6 +41,7 @@ chronicle_usage_to_json <- function(tables, path) {
     }
     as.data.frame(tbl)
   })
+  names(rows) <- USAGE_TABLE_NAMES
 
   export <- list(
     schema_version = USAGE_EXPORT_SCHEMA_VERSION,

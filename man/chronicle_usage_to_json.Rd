@@ -8,7 +8,8 @@ chronicle_usage_to_json(tables, path)
 }
 \arguments{
 \item{tables}{The list returned by \code{\link[=chronicle_usage_data]{chronicle_usage_data()}}. If it lacks
-an \code{"as_of"} attribute, the export uses the current UTC date.}
+an \code{"as_of"} attribute, the export uses the current UTC date. If the
+list predates server counts, the JSON contains an empty \code{servers} array.}
 
 \item{path}{File to write.}
 }
@@ -20,8 +21,7 @@ Writes the tables from \code{\link[=chronicle_usage_data]{chronicle_usage_data()
 file holds only aggregate counts, keyed by month and \code{product_id} and, where
 the report groups them, \code{app_mode} and IDE. It also holds daily server
 counts keyed by date and \code{product_id}. It contains no user, content, host or
-environment identifiers, so it can be shared without exposing anything
-beyond the product id.
+environment identifiers.
 }
 \details{
 The file has everything needed to rebuild the usage report. Read it back

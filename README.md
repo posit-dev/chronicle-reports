@@ -178,17 +178,21 @@ Run it: `chronicle_run_app("workbench")`
 
 ### Usage Report
 
-Monthly usage for the last 12 months. Every product ID found in the data is shown at once as its own series: one line per product ID on the active-user charts, and one stacked panel per product ID on the charts that are split by content type or IDE. The product ID ties the usage back to the license it was collected for. Every figure is a calendar-month count:
+The Usage Report shows 12 calendar months of activity by product ID. Each ID corresponds to a license. The active-user charts show one line per product ID. Charts grouped by content type or IDE have a separate panel for each ID. The first four measures are monthly.
 
 - **Active users**: distinct users who hit Connect content (authenticated visitors only) or started a Workbench session
 - **Content hits**: Connect hits, split into authenticated and anonymous, or grouped by content type
 - **Content deployments**: Connect deployments by content type, either every deployment (including redeploys) or the number of unique content items deployed
 - **Sessions started**: Workbench sessions by IDE
-- **Servers running**: for Connect and Workbench, a daily chart per product ID of how many servers were running, from Chronicle's heartbeats. A shaded band shows the minimum to maximum over the day, and a line the median. A product ID has points only from its first to its last heartbeat, so one that stops reporting (for example, an old license) simply ends; a gap in between shows as 0. This chart is daily rather than monthly, and runs up to the day before the report's as-of date (the day it was built, also for a report rebuilt from a downloaded file), or to the last day with heartbeats if that is earlier.
+- **Servers running** shows the daily range as a shaded band and the median as a line for each Connect or Workbench product ID.
+
+The report counts `server01` in production and `server01` in staging as two servers, even under the same product ID. The JSON contains the counts without host or environment names.
+
+Each heartbeat counts for its five-minute UTC window and the next. If all servers for a product ID go silent and later resume reporting, the chart shows zero for the intervening windows, even when the gap began before the report period. The last possible day on the chart is the UTC day before the report date. The series ends earlier if the product stops reporting.
 
 Run it: `chronicle_run_app("usage")`
 
-The **Download data (JSON)** button saves a small file of the monthly counts behind the charts. It holds only aggregates keyed by month (or day, for servers) and product ID (plus content type and IDE where charted), with no user, content or host identifiers. The report can be rebuilt from that file alone:
+The **Download data (JSON)** button saves the monthly usage totals and daily server counts behind the charts. It holds only aggregates keyed by month (or day, for servers) and product ID (plus content type and IDE where charted), with no user, content or host identifiers. The report can be rebuilt from that file alone:
 
 ```r
 # Build the monthly tables from Chronicle data and export them
