@@ -40,7 +40,8 @@ SAMPLE_APP_MODES <- list(
 #'
 #' This function creates a sample Chronicle data directory for
 #' exploring package functionality without needing access to real Chronicle
-#' data. The sample data is created once per R session and cached.
+#' data. By default, the function reuses the same temporary directory
+#' throughout the R session.
 #'
 #' The sample data covers about six months, ending yesterday, and includes:
 #' \itemize{
@@ -72,14 +73,22 @@ SAMPLE_APP_MODES <- list(
 #' over the period and persist once created. Viewers and Workbench users start
 #' using the products one after another, so activity grows over the period.
 #'
-#' @param refresh Logical. If TRUE, replace the entire sample directory and
-#'   regenerate its data. Default is FALSE.
-#' @param base_path Character path to directory where sample data should be
-#'   created. If NULL (default), creates in a temporary directory that is
-#'   cached and automatically cleaned up at session end. If specified, creates
-#'   data at the given path with no automatic cleanup. With the default
-#'   \code{refresh = FALSE}, supply an empty directory, a new path, or an
-#'   existing sample with the current data structure.
+#' @param refresh Logical. Defaults to `FALSE`. Setting `refresh = TRUE`
+#'   **deletes the entire directory, including any unrelated files**, before
+#'   generating new sample data.
+#' @param base_path Path to the sample directory. The default (`NULL`) uses
+#'   a temporary directory that R removes when the session ends. A custom
+#'   directory persists across sessions.
+#'
+#'   If you supply a path and leave `refresh = FALSE` (the default), the
+#'   function checks the directory before writing any files.
+#'
+#'   * If the directory is empty or doesn't exist, it creates sample data.
+#'   * If the directory contains the expected folders for Connect publish
+#'     events and both Connect and Workbench heartbeats, it reuses the sample.
+#'   * Otherwise, it stops with an error and leaves the directory untouched.
+#'     This includes older samples that lack one of those folders. Choose a
+#'     new path to keep the old sample.
 #'
 #' @return Character path to the sample Chronicle data directory
 #'
