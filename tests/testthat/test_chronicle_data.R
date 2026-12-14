@@ -294,6 +294,19 @@ test_that("chronicle_data can be used with dplyr operations", {
   expect_true(result$max_active <= result$avg_users) # Max active should be <= avg named users
 })
 
+test_that("chronicle_data returns NULL before the first file and after retention", {
+  path <- withr::local_tempdir()
+  metric <- file.path(path, "curated/v2/connect/heartbeats")
+  for (dir in c(metric, file.path(metric, "date=2026-12-12"))) {
+    dir.create(dir, recursive = TRUE)
+    expect_message(
+      data <- chronicle_data("connect/heartbeats", path),
+      "No Parquet files.*connect/heartbeats"
+    )
+    expect_null(data)
+  }
+})
+
 test_that("chronicle_data rejects misnamed date partitions", {
   for (name in c("day=2026-12-12", "2026-12-12")) {
     path <- withr::local_tempdir()
