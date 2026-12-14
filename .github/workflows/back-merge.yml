@@ -7,8 +7,6 @@ name: Back-merge main into dev
 
 on:
   workflow_call:
-  # Lets the back-merge be started by hand (Actions tab, or
-  # `gh workflow run back-merge.yml`) if a run on main was missed.
   workflow_dispatch:
 
 # All writes go through the GitHub App token, so the workflow token needs nothing more
