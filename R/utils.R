@@ -99,7 +99,8 @@ chronicle_list_dirs <- function(path) {
 #'
 #' @param path Directory path (local or s3://)
 #'
-#' @return TRUE if the path exists, FALSE otherwise
+#' @return TRUE if the path exists, FALSE otherwise. Local permission errors
+#'   propagate to the caller.
 #'
 #' @keywords internal
 #' @noRd
@@ -137,7 +138,9 @@ chronicle_dataset_exists <- function(path) {
 #' @param ymd Optional list with year, month, day for specific date filtering
 #' @param schema Optional Arrow schema for the dataset
 #'
-#' @return Arrow dataset object
+#' @return An Arrow dataset. With the default `ymd = NULL`, the dataset has
+#'   zero files if the metric directory is empty. The function raises an
+#'   error if the directory is missing or unreadable.
 #' @export
 #'
 #' @examples
@@ -210,9 +213,10 @@ chronicle_raw_data <- function(
 #' @param base_path Base path to Chronicle data directory
 #'
 #' @return An Arrow dataset, or `NULL` with a message if the curated dataset
-#'   directory is missing or contains no Parquet files. This can happen
-#'   before Chronicle writes the first file or after retention removes the
-#'   last one. Permission and read errors propagate to the caller.
+#'   directory is missing, empty, or contains only empty `date=YYYY-MM-DD`
+#'   partitions. This can happen before the first collection or after
+#'   retention removes the last file. Permission errors, invalid partition
+#'   names and Parquet read errors propagate to the caller.
 #' @export
 #'
 #' @examples

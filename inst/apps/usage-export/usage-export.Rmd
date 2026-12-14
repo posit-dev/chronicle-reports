@@ -18,9 +18,10 @@ rmarkdown::output_metadata$set(
 ```
 
 This export contains aggregate usage by product ID for the 12 months
-ending in `r format(as_of, "%B %Y")`. The current month includes data
-available as of `r as_of`. Daily server counts come from Connect and
-Workbench heartbeats.
+ending in `r format(as_of, "%B %Y")`. The last month is partial.
+Monthly totals include activity recorded through `r as_of` (UTC).
+Daily server counts come from Connect and Workbench heartbeats and
+exclude the report date.
 
 <a href="`r filename`" download>Download the JSON export</a>
 
@@ -33,7 +34,8 @@ writeLines(readLines(filename, encoding = "UTF-8"))
 
 </details>
 
-To see the email in your inbox, open **Settings → Access** in Connect.
-Under **Email**, select **just me** and click **Send**. The JSON file
-above is the only attachment. For monthly delivery, choose your schedule
-and recipients under **Settings → Schedule**.
+If email is configured and you manage this report, you can send yourself
+a copy from **Settings → Access** in Connect. Under **Email**, select
+**just me** and click **Send**. The JSON file above is the only attachment.
+To set up recurring delivery, choose a schedule and recipients under
+**Settings → Schedule**.
