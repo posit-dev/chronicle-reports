@@ -10,6 +10,7 @@
 ^\.lintr$
 ^\.pre-commit-config\.yaml$
 ^chronicle-reports\.Rproj$
+^expected-metrics$
 ^justfile$
 ^notes\.txt$
 ^user-examples$

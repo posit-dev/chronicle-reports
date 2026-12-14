@@ -1,0 +1,5081 @@
+{
+ "source": {
+  "repo": "posit-dev/chronicle",
+  "commit": "b7d16c5",
+  "generated_by": "expected-metrics/catalog.py"
+ },
+ "versions": [
+  {
+   "version": "2026.04.0",
+   "date": "2026-05-06",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": false,
+    "product_id": false,
+    "log_otlp_endpoint": false,
+    "health_check": false,
+    "s3_endpoint": false,
+    "s3_server_side_encryption": false,
+    "retention": false
+   },
+   "api": [
+    "connect_build_info",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "content.hit": [
+     "connect_content_hits"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_sessions_launched_total",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_visits_totals_by_user": [
+     "connect_content_visits"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/shiny_usage_totals_by_user": [
+     "connect_shiny_usage"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ]
+   }
+  },
+  {
+   "version": "2026.05.0",
+   "date": "2026-05-15",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": false,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": false,
+    "s3_server_side_encryption": false,
+    "retention": false
+   },
+   "api": [
+    "connect_build_info",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "content.hit": [
+     "connect_content_hits"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_sessions_launched_total",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_visits_totals_by_user": [
+     "connect_content_visits"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/shiny_usage_totals_by_user": [
+     "connect_shiny_usage"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ]
+   }
+  },
+  {
+   "version": "2026.05.1",
+   "date": "2026-05-15",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": false,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": false,
+    "s3_server_side_encryption": false,
+    "retention": false
+   },
+   "api": [
+    "connect_build_info",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "content.hit": [
+     "connect_content_hits"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_sessions_launched_total",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_visits_totals_by_user": [
+     "connect_content_visits"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/shiny_usage_totals_by_user": [
+     "connect_shiny_usage"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ]
+   }
+  },
+  {
+   "version": "2025.05.2",
+   "date": "2026-05-19",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": false,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": false,
+    "s3_server_side_encryption": false,
+    "retention": false
+   },
+   "api": [
+    "connect_build_info",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "content.hit": [
+     "connect_content_hits"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_sessions_launched_total",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_visits_totals_by_user": [
+     "connect_content_visits"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/shiny_usage_totals_by_user": [
+     "connect_shiny_usage"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ]
+   }
+  },
+  {
+   "version": "2026.05.2",
+   "date": "2026-05-20",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": false,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": false,
+    "s3_server_side_encryption": false,
+    "retention": false
+   },
+   "api": [
+    "connect_build_info",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "content.hit": [
+     "connect_content_hits"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_sessions_launched_total",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_visits_totals_by_user": [
+     "connect_content_visits"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/shiny_usage_totals_by_user": [
+     "connect_shiny_usage"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ]
+   }
+  },
+  {
+   "version": "2026.05.3",
+   "date": "2026-05-20",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": false,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": false,
+    "s3_server_side_encryption": false,
+    "retention": false
+   },
+   "api": [
+    "connect_build_info",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "content.hit": [
+     "connect_content_hits"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_sessions_launched_total",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_visits_totals_by_user": [
+     "connect_content_visits"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/shiny_usage_totals_by_user": [
+     "connect_shiny_usage"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ]
+   }
+  },
+  {
+   "version": "2026.05.4",
+   "date": "2026-05-29",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": false,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": false,
+    "s3_server_side_encryption": false,
+    "retention": false
+   },
+   "api": [
+    "connect_build_info",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "content.hit": [
+     "connect_content_hits"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_visits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_shiny_usage",
+    "connect_tags",
+    "connect_users",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_sessions_launched_total",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_visits_totals_by_user": [
+     "connect_content_visits"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/shiny_usage_totals_by_user": [
+     "connect_shiny_usage"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ]
+   }
+  },
+  {
+   "version": "2026.06.0",
+   "date": "2026-06-11",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": false,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": false,
+    "s3_server_side_encryption": false,
+    "retention": false
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_sessions_launched_total",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "2026.06.1",
+   "date": "2026-06-15",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": false,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": false,
+    "s3_server_side_encryption": false,
+    "retention": false
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_sessions_launched_total",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.0.0",
+   "date": "2026-07-15",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": false,
+    "s3_server_side_encryption": false,
+    "retention": false
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_sessions_launched_total",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.1.0",
+   "date": "2026-07-20",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": false
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_download",
+    "ppm_user_logins",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_sessions_launched_total",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.2.0",
+   "date": "2026-08-07",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_download",
+    "ppm_user_logins",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.2.1",
+   "date": "2026-08-17",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_download",
+    "ppm_user_logins",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.2.2",
+   "date": "2026-08-24",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_download",
+    "ppm_user_logins",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.2.3",
+   "date": "2026-08-31",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_download",
+    "ppm_user_logins",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.2.4",
+   "date": "2026-09-04",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_download",
+    "ppm_user_logins",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.2.5",
+   "date": "2026-09-14",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_download",
+    "ppm_user_logins",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.2.6",
+   "date": "2026-09-18",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_download",
+    "ppm_user_logins",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.3.0",
+   "date": "2026-10-06",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.3.1",
+   "date": "2026-10-13",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.3.2",
+   "date": "2026-10-16",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.3.3",
+   "date": "2026-10-26",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": false,
+    "log_otlp_endpoint": true,
+    "health_check": false,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.4.0",
+   "date": "2026-10-27",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": true,
+    "log_otlp_endpoint": true,
+    "health_check": true,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.5.0",
+   "date": "2026-10-30",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": true,
+    "log_otlp_endpoint": true,
+    "health_check": true,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "connect.content.published": [
+     "connect_content_published"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_published",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.6.0",
+   "date": "2026-11-05",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": true,
+    "log_otlp_endpoint": true,
+    "health_check": true,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "connect.content.published": [
+     "connect_content_published"
+    ],
+    "connect.user.login": [
+     "connect_user_logins"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_published",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_user_logins",
+    "connect_users",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.7.0",
+   "date": "2026-11-09",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": false,
+    "package_manager": true,
+    "product_id": true,
+    "log_otlp_endpoint": true,
+    "health_check": true,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": null,
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "connect.content.published": [
+     "connect_content_published"
+    ],
+    "connect.heartbeat": [
+     "connect_heartbeat"
+    ],
+    "connect.user.login": [
+     "connect_user_logins"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_published",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_heartbeat",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_user_logins",
+    "connect_users",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/heartbeats": [
+     "connect_heartbeat"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.8.0",
+   "date": "2026-11-16",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": true,
+    "package_manager": true,
+    "product_id": true,
+    "log_otlp_endpoint": true,
+    "health_check": true,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": false,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": {
+    "tables": [
+     "connect_content_hits",
+     "connect_content_published",
+     "connect_contents",
+     "connect_heartbeats",
+     "connect_user_logins",
+     "workbench_sessions",
+     "workbench_user_logins"
+    ],
+    "views": [
+     "data_completeness",
+     "monthly_active_content",
+     "monthly_active_users",
+     "monthly_anonymous_activity",
+     "monthly_api_usage",
+     "monthly_content",
+     "monthly_logins",
+     "monthly_sessions",
+     "monthly_time_spent",
+     "workbench_session_months"
+    ]
+   },
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "connect.content.published": [
+     "connect_content_published"
+    ],
+    "connect.heartbeat": [
+     "connect_heartbeat"
+    ],
+    "connect.user.login": [
+     "connect_user_logins"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_published",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_heartbeat",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_user_logins",
+    "connect_users",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/heartbeats": [
+     "connect_heartbeat"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.9.0",
+   "date": "2026-11-23",
+   "config": {
+    "remote_server_address": false,
+    "server_listen": false,
+    "product_section": true,
+    "package_manager": true,
+    "product_id": true,
+    "log_otlp_endpoint": true,
+    "health_check": true,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": true,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": {
+    "tables": [
+     "connect_content_hits",
+     "connect_content_published",
+     "connect_contents",
+     "connect_heartbeats",
+     "connect_user_logins",
+     "workbench_sessions",
+     "workbench_user_logins"
+    ],
+    "views": [
+     "data_completeness",
+     "monthly_active_content",
+     "monthly_active_users",
+     "monthly_anonymous_activity",
+     "monthly_api_usage",
+     "monthly_content",
+     "monthly_logins",
+     "monthly_sessions",
+     "monthly_time_spent",
+     "workbench_session_months"
+    ]
+   },
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "connect.content.published": [
+     "connect_content_published"
+    ],
+    "connect.heartbeat": [
+     "connect_heartbeat"
+    ],
+    "connect.user.login": [
+     "connect_user_logins"
+    ],
+    "ppm.heartbeat": [
+     "ppm_heartbeat",
+     "ppm_node_status"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_published",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_heartbeat",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_user_logins",
+    "connect_users",
+    "ppm_heartbeat",
+    "ppm_node_status",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/heartbeats": [
+     "connect_heartbeat"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.10.0",
+   "date": "2026-11-30",
+   "config": {
+    "remote_server_address": true,
+    "server_listen": true,
+    "product_section": true,
+    "package_manager": true,
+    "product_id": true,
+    "log_otlp_endpoint": true,
+    "health_check": true,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": true,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": {
+    "tables": [
+     "connect_content_hits",
+     "connect_content_published",
+     "connect_contents",
+     "connect_heartbeats",
+     "connect_user_logins",
+     "workbench_sessions",
+     "workbench_user_logins"
+    ],
+    "views": [
+     "data_completeness",
+     "monthly_active_content",
+     "monthly_active_users",
+     "monthly_anonymous_activity",
+     "monthly_api_usage",
+     "monthly_content",
+     "monthly_logins",
+     "monthly_sessions",
+     "monthly_time_spent",
+     "workbench_session_months"
+    ]
+   },
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "connect.content.published": [
+     "connect_content_published"
+    ],
+    "connect.heartbeat": [
+     "connect_heartbeat"
+    ],
+    "connect.user.login": [
+     "connect_user_logins"
+    ],
+    "ppm.heartbeat": [
+     "ppm_heartbeat",
+     "ppm_node_status"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_published",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_heartbeat",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_user_logins",
+    "connect_users",
+    "ppm_heartbeat",
+    "ppm_node_status",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/heartbeats": [
+     "connect_heartbeat"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ]
+   }
+  },
+  {
+   "version": "1.11.0",
+   "date": "2026-12-07",
+   "config": {
+    "remote_server_address": true,
+    "server_listen": true,
+    "product_section": true,
+    "package_manager": true,
+    "product_id": true,
+    "log_otlp_endpoint": true,
+    "health_check": true,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": true,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": {
+    "tables": [
+     "connect_content_hits",
+     "connect_content_published",
+     "connect_contents",
+     "connect_heartbeats",
+     "connect_user_logins",
+     "workbench_sessions",
+     "workbench_user_logins"
+    ],
+    "views": [
+     "data_completeness",
+     "monthly_active_content",
+     "monthly_active_users",
+     "monthly_anonymous_activity",
+     "monthly_api_usage",
+     "monthly_content",
+     "monthly_logins",
+     "monthly_sessions",
+     "monthly_time_spent",
+     "workbench_session_months"
+    ]
+   },
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "connect.content.published": [
+     "connect_content_published"
+    ],
+    "connect.heartbeat": [
+     "connect_heartbeat"
+    ],
+    "connect.user.login": [
+     "connect_user_logins"
+    ],
+    "ppm.heartbeat": [
+     "ppm_heartbeat",
+     "ppm_node_status"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ],
+    "workbench.server.heartbeat": [
+     "pwb_heartbeat"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_published",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_heartbeat",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_user_logins",
+    "connect_users",
+    "ppm_heartbeat",
+    "ppm_node_status",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_heartbeat",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/heartbeats": [
+     "connect_heartbeat"
+    ],
+    "package_manager/heartbeats": [
+     "ppm_heartbeat"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ],
+    "workbench/heartbeats": [
+     "pwb_heartbeat"
+    ]
+   }
+  },
+  {
+   "version": "1.11.1",
+   "date": "2026-12-08",
+   "config": {
+    "remote_server_address": true,
+    "server_listen": true,
+    "product_section": true,
+    "package_manager": true,
+    "product_id": true,
+    "log_otlp_endpoint": true,
+    "health_check": true,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": true,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": {
+    "tables": [
+     "connect_content_hits",
+     "connect_content_published",
+     "connect_contents",
+     "connect_heartbeats",
+     "connect_user_logins",
+     "workbench_sessions",
+     "workbench_user_logins"
+    ],
+    "views": [
+     "data_completeness",
+     "monthly_active_content",
+     "monthly_active_users",
+     "monthly_anonymous_activity",
+     "monthly_api_usage",
+     "monthly_content",
+     "monthly_logins",
+     "monthly_sessions",
+     "monthly_time_spent",
+     "workbench_session_months"
+    ]
+   },
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "connect.content.published": [
+     "connect_content_published"
+    ],
+    "connect.heartbeat": [
+     "connect_heartbeat"
+    ],
+    "connect.user.login": [
+     "connect_user_logins"
+    ],
+    "ppm.heartbeat": [
+     "ppm_heartbeat",
+     "ppm_node_status"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ],
+    "workbench.server.heartbeat": [
+     "pwb_heartbeat"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_published",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_heartbeat",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_user_logins",
+    "connect_users",
+    "ppm_heartbeat",
+    "ppm_node_status",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_heartbeat",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/heartbeats": [
+     "connect_heartbeat"
+    ],
+    "package_manager/heartbeats": [
+     "ppm_heartbeat"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ],
+    "workbench/heartbeats": [
+     "pwb_heartbeat"
+    ]
+   }
+  },
+  {
+   "version": "1.11.2",
+   "date": "2026-12-11",
+   "config": {
+    "remote_server_address": true,
+    "server_listen": true,
+    "product_section": true,
+    "package_manager": true,
+    "product_id": true,
+    "log_otlp_endpoint": true,
+    "health_check": true,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": true,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": {
+    "tables": [
+     "connect_content_hits",
+     "connect_content_published",
+     "connect_contents",
+     "connect_heartbeats",
+     "connect_user_logins",
+     "workbench_sessions",
+     "workbench_user_logins"
+    ],
+    "views": [
+     "data_completeness",
+     "monthly_active_content",
+     "monthly_active_users",
+     "monthly_anonymous_activity",
+     "monthly_api_usage",
+     "monthly_content",
+     "monthly_logins",
+     "monthly_sessions",
+     "monthly_time_spent",
+     "workbench_session_months"
+    ]
+   },
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "connect.content.published": [
+     "connect_content_published"
+    ],
+    "connect.heartbeat": [
+     "connect_heartbeat"
+    ],
+    "connect.user.login": [
+     "connect_user_logins"
+    ],
+    "ppm.heartbeat": [
+     "ppm_heartbeat",
+     "ppm_node_status"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ],
+    "workbench.server.heartbeat": [
+     "pwb_heartbeat"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_published",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_heartbeat",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_user_logins",
+    "connect_users",
+    "ppm_heartbeat",
+    "ppm_node_status",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_heartbeat",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/heartbeats": [
+     "connect_heartbeat"
+    ],
+    "package_manager/heartbeats": [
+     "ppm_heartbeat"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ],
+    "workbench/heartbeats": [
+     "pwb_heartbeat"
+    ]
+   }
+  },
+  {
+   "version": "main",
+   "date": "2026-12-11",
+   "config": {
+    "remote_server_address": true,
+    "server_listen": true,
+    "product_section": true,
+    "package_manager": true,
+    "product_id": true,
+    "log_otlp_endpoint": true,
+    "health_check": true,
+    "s3_endpoint": true,
+    "s3_server_side_encryption": true,
+    "retention": true
+   },
+   "api": [
+    "connect_build_info",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_users",
+    "pwb_users"
+   ],
+   "telemetry": {
+    "tables": [
+     "connect_content_hits",
+     "connect_content_published",
+     "connect_contents",
+     "connect_heartbeats",
+     "connect_user_logins",
+     "workbench_sessions",
+     "workbench_user_logins"
+    ],
+    "views": [
+     "data_completeness",
+     "monthly_active_content",
+     "monthly_active_users",
+     "monthly_anonymous_activity",
+     "monthly_api_usage",
+     "monthly_content",
+     "monthly_logins",
+     "monthly_sessions",
+     "monthly_time_spent",
+     "workbench_session_months"
+    ]
+   },
+   "events": {
+    "connect.content.hit": [
+     "connect_content_hits"
+    ],
+    "connect.content.published": [
+     "connect_content_published"
+    ],
+    "connect.heartbeat": [
+     "connect_heartbeat"
+    ],
+    "connect.user.login": [
+     "connect_user_logins"
+    ],
+    "ppm.heartbeat": [
+     "ppm_heartbeat",
+     "ppm_node_status"
+    ],
+    "ppm.package.delete": [
+     "ppm_package_delete"
+    ],
+    "ppm.package.download": [
+     "ppm_package_download"
+    ],
+    "ppm.package.publish": [
+     "ppm_package_publish"
+    ],
+    "ppm.user.login": [
+     "ppm_user_logins"
+    ],
+    "ppm.vulnerability.blocked": [
+     "ppm_vulnerability_blocked"
+    ],
+    "workbench.user.login": [
+     "pwb_user_logins"
+    ],
+    "workbench.session.transition": [
+     "pwb_session_transitions"
+    ],
+    "workbench.session": [
+     "pwb_sessions"
+    ],
+    "workbench.server.heartbeat": [
+     "pwb_heartbeat"
+    ]
+   },
+   "datasets": [
+    "connect_build_info",
+    "connect_content_app_sessions_current",
+    "connect_content_hits",
+    "connect_content_published",
+    "connect_contents",
+    "connect_feature_usage",
+    "connect_group_members",
+    "connect_groups",
+    "connect_heartbeat",
+    "connect_installed_versions_python",
+    "connect_installed_versions_quarto",
+    "connect_installed_versions_r",
+    "connect_installed_versions_tensorflow",
+    "connect_license_active_users",
+    "connect_license_user_seats",
+    "connect_tags",
+    "connect_user_logins",
+    "connect_users",
+    "ppm_heartbeat",
+    "ppm_node_status",
+    "ppm_package_delete",
+    "ppm_package_download",
+    "ppm_package_publish",
+    "ppm_user_logins",
+    "ppm_vulnerability_blocked",
+    "pwb_active_user_sessions",
+    "pwb_build_info",
+    "pwb_heartbeat",
+    "pwb_jobs_launched_total",
+    "pwb_license_active_users",
+    "pwb_license_user_seats",
+    "pwb_session_startup_duration_seconds_bucket",
+    "pwb_session_startup_duration_seconds_count",
+    "pwb_session_startup_duration_seconds_sum",
+    "pwb_session_transitions",
+    "pwb_sessions",
+    "pwb_user_logins",
+    "pwb_users",
+    "up"
+   ],
+   "curated": {
+    "connect/user_totals": [
+     "connect_users",
+     "connect_license_user_seats"
+    ],
+    "connect/user_list": [
+     "connect_users"
+    ],
+    "connect/content_totals": [
+     "connect_contents"
+    ],
+    "connect/content_list": [
+     "connect_contents"
+    ],
+    "connect/content_hits_totals": [
+     "connect_content_hits"
+    ],
+    "connect/content_hits_totals_by_user": [
+     "connect_content_hits"
+    ],
+    "connect/heartbeats": [
+     "connect_heartbeat"
+    ],
+    "package_manager/heartbeats": [
+     "ppm_heartbeat"
+    ],
+    "workbench/user_totals": [
+     "pwb_users",
+     "pwb_license_user_seats"
+    ],
+    "workbench/user_list": [
+     "pwb_users"
+    ],
+    "workbench/session_start_totals_by_user": [
+     "pwb_sessions"
+    ],
+    "workbench/session_start_totals": [
+     "pwb_sessions"
+    ],
+    "workbench/session_duration": [
+     "pwb_sessions"
+    ],
+    "workbench/heartbeats": [
+     "pwb_heartbeat"
+    ]
+   }
+  }
+ ],
+ "datasets": {
+  "connect_build_info": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_content_app_sessions_current": {
+   "product": "connect",
+   "source": "prometheus",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_content_hits": {
+   "product": "connect",
+   "source": "logs",
+   "event": "connect.content.hit",
+   "since": "2026.04.0"
+  },
+  "connect_content_published": {
+   "product": "connect",
+   "source": "logs",
+   "event": "connect.content.published",
+   "since": "1.5.0"
+  },
+  "connect_content_visits": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_contents": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_feature_usage": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_group_members": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_groups": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_heartbeat": {
+   "product": "connect",
+   "source": "logs",
+   "event": "connect.heartbeat",
+   "since": "1.7.0"
+  },
+  "connect_installed_versions_python": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_installed_versions_quarto": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_installed_versions_r": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_installed_versions_tensorflow": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_license_active_users": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_license_user_seats": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_shiny_usage": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_tags": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "connect_user_logins": {
+   "product": "connect",
+   "source": "logs",
+   "event": "connect.user.login",
+   "since": "1.6.0"
+  },
+  "connect_users": {
+   "product": "connect",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "ppm_heartbeat": {
+   "product": "packagemanager",
+   "source": "logs",
+   "event": "ppm.heartbeat",
+   "since": "1.9.0"
+  },
+  "ppm_node_status": {
+   "product": "packagemanager",
+   "source": "logs",
+   "event": "ppm.heartbeat",
+   "since": "1.9.0"
+  },
+  "ppm_package_delete": {
+   "product": "packagemanager",
+   "source": "logs",
+   "event": "ppm.package.delete",
+   "since": "1.3.0"
+  },
+  "ppm_package_download": {
+   "product": "packagemanager",
+   "source": "logs",
+   "event": "ppm.package.download",
+   "since": "1.1.0"
+  },
+  "ppm_package_publish": {
+   "product": "packagemanager",
+   "source": "logs",
+   "event": "ppm.package.publish",
+   "since": "1.3.0"
+  },
+  "ppm_user_logins": {
+   "product": "packagemanager",
+   "source": "logs",
+   "event": "ppm.user.login",
+   "since": "1.1.0"
+  },
+  "ppm_vulnerability_blocked": {
+   "product": "packagemanager",
+   "source": "logs",
+   "event": "ppm.vulnerability.blocked",
+   "since": "1.3.0"
+  },
+  "pwb_active_user_sessions": {
+   "product": "workbench",
+   "source": "prometheus",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "pwb_build_info": {
+   "product": "workbench",
+   "source": "prometheus",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "pwb_heartbeat": {
+   "product": "workbench",
+   "source": "logs",
+   "event": "workbench.server.heartbeat",
+   "since": "1.11.0"
+  },
+  "pwb_jobs_launched_total": {
+   "product": "workbench",
+   "source": "prometheus",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "pwb_license_active_users": {
+   "product": "workbench",
+   "source": "prometheus",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "pwb_license_user_seats": {
+   "product": "workbench",
+   "source": "prometheus",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "pwb_session_startup_duration_seconds_bucket": {
+   "product": "workbench",
+   "source": "prometheus",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "pwb_session_startup_duration_seconds_count": {
+   "product": "workbench",
+   "source": "prometheus",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "pwb_session_startup_duration_seconds_sum": {
+   "product": "workbench",
+   "source": "prometheus",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "pwb_session_transitions": {
+   "product": "workbench",
+   "source": "logs",
+   "event": "workbench.session.transition",
+   "since": "2026.05.0"
+  },
+  "pwb_sessions": {
+   "product": "workbench",
+   "source": "logs",
+   "event": "workbench.session",
+   "since": "2026.05.0"
+  },
+  "pwb_sessions_launched_total": {
+   "product": "workbench",
+   "source": "prometheus",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "pwb_user_logins": {
+   "product": "workbench",
+   "source": "logs",
+   "event": "workbench.user.login",
+   "since": "2026.05.0"
+  },
+  "pwb_users": {
+   "product": "workbench",
+   "source": "api",
+   "event": null,
+   "since": "2026.04.0"
+  },
+  "up": {
+   "product": "shared",
+   "source": "prometheus",
+   "event": null,
+   "since": "2026.04.0"
+  }
+ },
+ "bundled": {
+  "connect": [
+   {
+    "release": "2026.11.1",
+    "chronicle": "1.6.0",
+    "commit": "46b1134",
+    "date": "2026-11-05"
+   },
+   {
+    "release": "2026.11.0",
+    "chronicle": "1.6.0",
+    "commit": "46b1134",
+    "date": "2026-11-05"
+   },
+   {
+    "release": "2026.10.0",
+    "chronicle": "1.3.0",
+    "commit": "d2219bf",
+    "date": "2026-10-06"
+   },
+   {
+    "release": "2026.09.0",
+    "chronicle": "1.2.4",
+    "commit": "715d616",
+    "date": "2026-09-08"
+   },
+   {
+    "release": "2026.08.1",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   },
+   {
+    "release": "2026.08.0",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   },
+   {
+    "release": "2026.07.0",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   },
+   {
+    "release": "2026.06.1",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   },
+   {
+    "release": "2026.06.0",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   }
+  ],
+  "packagemanager": [
+   {
+    "release": "2026.11.2",
+    "chronicle": "1.6.0",
+    "commit": "46b1134",
+    "date": "2026-11-05"
+   },
+   {
+    "release": "2026.11.0",
+    "chronicle": "1.6.0",
+    "commit": "46b1134",
+    "date": "2026-11-05"
+   },
+   {
+    "release": "2026.10.2",
+    "chronicle": "1.3.1",
+    "commit": "0845240",
+    "date": "2026-10-13"
+   },
+   {
+    "release": "2026.10.0",
+    "chronicle": "1.3.1",
+    "commit": "0845240",
+    "date": "2026-10-13"
+   },
+   {
+    "release": "2026.09.2",
+    "chronicle": "1.2.0",
+    "commit": "a20e7a7",
+    "date": "2026-08-07"
+   },
+   {
+    "release": "2026.09.0",
+    "chronicle": "1.2.0",
+    "commit": "a20e7a7",
+    "date": "2026-08-07"
+   }
+  ],
+  "workbench": [
+   {
+    "release": "2026.11.1",
+    "chronicle": "1.6.0",
+    "commit": "46b1134",
+    "date": "2026-11-05"
+   },
+   {
+    "release": "2026.11.0",
+    "chronicle": "1.6.0",
+    "commit": "46b1134",
+    "date": "2026-11-05"
+   },
+   {
+    "release": "2026.10.1",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   },
+   {
+    "release": "2026.10.0",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   },
+   {
+    "release": "2026.09.0",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   },
+   {
+    "release": "2026.08.2",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   },
+   {
+    "release": "2026.08.1",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   },
+   {
+    "release": "2026.08.0",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   },
+   {
+    "release": "2026.07.1",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   },
+   {
+    "release": "2026.07.0",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   },
+   {
+    "release": "2026.06.0",
+    "chronicle": "2026.06.1",
+    "commit": "42a2d8f",
+    "date": "2026-06-15"
+   }
+  ]
+ },
+ "reports": {
+  "usage": {
+   "name": "Usage (Pricing)",
+   "repo": "posit-dev/chronicle-reports",
+   "commit": "32aa7ca",
+   "curated": [
+    "connect/content_hits_totals_by_user",
+    "connect/heartbeats",
+    "workbench/heartbeats",
+    "workbench/session_start_totals_by_user"
+   ],
+   "raw": [
+    "connect_content_published",
+    "connect_contents"
+   ]
+  }
+ },
+ "telemetry": {
+  "otlp_port": 4318,
+  "otel_tables": [
+   "otel_logs",
+   "otel_metrics_exponential_histogram",
+   "otel_metrics_gauge",
+   "otel_metrics_histogram",
+   "otel_metrics_sum",
+   "otel_metrics_summary",
+   "otel_traces"
+  ],
+  "tables": [
+   {
+    "name": "connect_content_hits",
+    "product": "connect",
+    "description": "connect.content.hit events. Connect sends one for each content visit and API call, and when a Shiny session starts.",
+    "from": "otel_logs",
+    "event": "connect.content.hit"
+   },
+   {
+    "name": "connect_content_published",
+    "product": "connect",
+    "description": "one row per deploy, including redeploys",
+    "from": "otel_logs",
+    "event": "connect.content.published"
+   },
+   {
+    "name": "connect_contents",
+    "product": "connect",
+    "description": "The latest attributes of each content item, from the agent's connect_contents snapshots. Rows are only replaced when parts merge, so read with FINAL.",
+    "from": "otel_metrics_gauge",
+    "metric": "connect_contents"
+   },
+   {
+    "name": "connect_heartbeats",
+    "product": "connect",
+    "description": "Each Connect node sends a heartbeat at startup and every 5 minutes (2026.10.0 and later), which shows whether data is missing for a period.",
+    "from": "otel_logs",
+    "event": "connect.heartbeat"
+   },
+   {
+    "name": "connect_user_logins",
+    "product": "connect",
+    "description": "",
+    "from": "otel_logs",
+    "event": "connect.user.login"
+   },
+   {
+    "name": "workbench_sessions",
+    "product": "workbench",
+    "description": "workbench.session events: Started when a session starts running (again after each resume), Suspended, and the ending statuses Completed, Terminated, and Failed.",
+    "from": "otel_logs",
+    "event": "workbench.session"
+   },
+   {
+    "name": "workbench_user_logins",
+    "product": "workbench",
+    "description": "",
+    "from": "otel_logs",
+    "event": "workbench.user.login"
+   }
+  ],
+  "views": [
+   {
+    "name": "data_completeness",
+    "description": "Data completeness: a product node sends a heartbeat at startup and every 5 minutes (288 a day), so a longest gap over 5 minutes means data may be missing. A gap that spans midnight counts on the day it ends. Only Connect sends heartbeats so far (2026.10.0 and later). Each product that adds them gets its own <product>_heartbeats table, to UNION ALL in here.",
+    "reads": [
+     "connect_heartbeats"
+    ]
+   },
+   {
+    "name": "monthly_active_content",
+    "description": "Monthly active content (Connect): content with at least one hit. Connect puts app_mode on hits from 2026.10.0. Older hits take it from the content's latest snapshot.",
+    "reads": [
+     "connect_content_hits",
+     "connect_contents"
+    ]
+   },
+   {
+    "name": "monthly_active_users",
+    "description": "Monthly active users, authenticated, by product. Connect counts users with a content hit (opening a Shiny app is a hit too) or a deploy, so publishers count even without a hit. Workbench counts users with a session running in the month (see workbench_session_months), so a session that runs into the next month counts its user in both.",
+    "reads": [
+     "connect_content_hits",
+     "connect_content_published",
+     "workbench_session_months"
+    ]
+   },
+   {
+    "name": "monthly_anonymous_activity",
+    "description": "Anonymous activity (Connect only), as hits rather than users, since anonymous visitors carry no identity.",
+    "reads": [
+     "connect_content_hits"
+    ]
+   },
+   {
+    "name": "monthly_api_usage",
+    "description": "Monthly API and MCP usage (Connect): unique endpoints are distinct (content, path) pairs, calls are hits. Paths include path parameters, so /forecast/north and /forecast/east are two endpoints. Connect puts app_mode on hits from 2026.10.0. Older hits take it from the content's latest snapshot.",
+    "reads": [
+     "connect_content_hits",
+     "connect_contents"
+    ]
+   },
+   {
+    "name": "monthly_content",
+    "description": "Content by month and app mode (Connect): content created, from the agent's snapshots of each item, content deployed (items with at least one deploy, redeploys included), and every deploy. The prototype only had snapshots, so it counted each item in the month of its latest deploy and missed earlier redeploys.",
+    "reads": [
+     "connect_content_published",
+     "connect_contents"
+    ]
+   },
+   {
+    "name": "monthly_logins",
+    "description": "Logins by product. Not part of MAU, which is based on usage.",
+    "reads": [
+     "connect_user_logins",
+     "workbench_user_logins"
+    ]
+   },
+   {
+    "name": "monthly_sessions",
+    "description": "Monthly sessions by product and type. A Workbench session counts in every month it was running (see workbench_session_months), so one that runs into the next month counts in both. A Connect session is a Shiny app's SockJS connection, so only Shiny apps (including Shiny documents) have sessions. Connect puts app_mode on hits from 2026.10.0. Older hits take it from the content's latest snapshot.",
+    "reads": [
+     "connect_content_hits",
+     "connect_contents",
+     "workbench_session_months"
+    ]
+   },
+   {
+    "name": "monthly_time_spent",
+    "description": "Monthly time spent (Workbench): launch to the first Suspended, else to the end (Completed, Terminated, Failed), split across the months the session ran in. A session from Oct 30 to Nov 2 counts Oct 30-31 in October and Nov 1-2 in November, and is one of the sessions in each. Workbench 2026.10.0 reports a suspend as Completed, so the first ending event is the suspend either way. A session that hasn't suspended or ended counts up to now, from its first Started, since only ending events carry the launch time. Workbench before 2026.06.0 sends no launch time (session.start_time_ms), so its sessions are left out here once they end, though they still count in active users and sessions. Falling back to a session's first Started time, as for open sessions, would count them: it's when the session began running, a few seconds after launch, which is close enough for hours. Connect has no session-end event yet, so Shiny time spent isn't available.",
+    "reads": [
+     "workbench_sessions"
+    ]
+   },
+   {
+    "name": "workbench_session_months",
+    "description": "Each month a Workbench session was running, as one row per session and month, for the views that count Workbench sessions and users. A session runs from each Started to its next event, or to now while it's still open, so it counts in every month it ran, but not in months it spent suspended. A Started dated after now (clock skew) counts in its own month only.",
+    "reads": [
+     "workbench_sessions"
+    ]
+   }
+  ]
+ }
+}

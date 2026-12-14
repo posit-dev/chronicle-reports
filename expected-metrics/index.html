@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Chronicle expected metrics</title>
+  <link rel="stylesheet" href="../inst/apps/usage/www/posit-tokens.css">
+  <link rel="stylesheet" href="chronicle.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow">Chronicle · Expected metrics</p>
+      <h1>What data will Chronicle collect?</h1>
+    </div>
+    <nav>
+      <button type="button" id="reset">Start over</button>
+    </nav>
+  </header>
+  <main>
+    <section id="step1" aria-labelledby="s1">
+      <h2 id="s1" tabindex="-1"><span class="step">1</span>Which products do you run?</h2>
+      <div id="products" class="cards"></div>
+      <p class="next"><button type="button" class="primary" data-next="2">Continue</button><span class="hint" id="need-product">Select at least one product.</span></p>
+    </section>
+    <section id="step2" aria-labelledby="s2" hidden>
+      <h2 id="s2" tabindex="-1"><span class="step">2</span>How is Chronicle deployed?</h2>
+      <div id="deployment"></div>
+      <p class="next"><button type="button" class="primary" data-next="3">Continue</button></p>
+    </section>
+    <section id="step3" aria-labelledby="s3" hidden>
+      <h2 id="s3" tabindex="-1"><span class="step">3</span>How is each product configured?</h2>
+      <div id="settings"></div>
+      <p class="next"><button type="button" class="primary" data-next="4">Show the expected data</button></p>
+    </section>
+    <section id="step4" aria-labelledby="s4" aria-live="polite" hidden>
+      <h2 id="s4" tabindex="-1"><span class="step">4</span>Expected data</h2>
+      <div id="results"></div>
+    </section>
+  </main>
+  <footer id="source"></footer>
+  <script type="module" src="chronicle.js"></script>
+</body>
+</html>

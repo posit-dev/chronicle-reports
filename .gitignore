@@ -11,3 +11,4 @@ R/.posit/
 # roborev snapshots
 /.roborev/
 .claude/launch.json
+expected-metrics/dist/
