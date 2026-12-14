@@ -206,6 +206,16 @@ test_that("a missing heartbeat dataset gives an empty servers table", {
   expect_equal(names(tables$servers), names(usage_empty_tables()$servers))
 })
 
+test_that("usage is empty before the first date partitions are created", {
+  path <- withr::local_tempdir()
+  dir.create(file.path(path, "curated/v2/connect/heartbeats"), recursive = TRUE)
+  published <- file.path(path, "daily/v2/connect_content_published")
+  dir.create(published, recursive = TRUE)
+
+  tables <- suppressMessages(chronicle_usage_data(path))
+  expect_true(all(vapply(tables, nrow, integer(1)) == 0))
+})
+
 test_that("retention can leave empty partition directories alongside usable data", {
   path <- create_usage_fixture(withr::local_tempdir())
   files <- list.files(
