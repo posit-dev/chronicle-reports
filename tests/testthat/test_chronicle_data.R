@@ -294,6 +294,16 @@ test_that("chronicle_data can be used with dplyr operations", {
   expect_true(result$max_active <= result$avg_users) # Max active should be <= avg named users
 })
 
+test_that("chronicle_data rejects misnamed date partitions", {
+  for (name in c("day=2026-12-12", "2026-12-12")) {
+    path <- withr::local_tempdir()
+    partition <- file.path(path, "curated/v2/connect/heartbeats", name)
+    dir.create(partition, recursive = TRUE)
+    arrow::write_parquet(data.frame(x = 1), file.path(partition, "x.parquet"))
+    expect_error(chronicle_data("connect/heartbeats", path), "partition")
+  }
+})
+
 test_that("chronicle_data returns NULL with a message for missing datasets", {
   base_path <- create_sample_chronicle_data()
   on.exit(unlink(base_path, recursive = TRUE))
