@@ -17,18 +17,12 @@ APP_CONFIG <- list(
   DEFAULT_BASE_PATH = "/var/lib/posit-chronicle/data"
 )
 
-# Posit brand values. They mirror www/posit-tokens.css, for the two places that
-# cannot read its CSS variables: the Sass theme and the plotly charts.
+# Posit colors for charts and loading spinners
 BRAND_COLORS <- list(
-  BLUE = "#447099", # --posit-blue
-  GRAY = "#404041", # --posit-gray, headlines and primary text
-  GRAY_BODY = "#717171", # --gray-300, body and caption text
-  DIVIDER = "#E2E8EE" # --divider
-)
-
-BRAND_FONTS <- list(
-  SANS = c("Open Sans", "system-ui", "Helvetica", "Arial", "sans-serif"),
-  MONO = c("Source Code Pro", "ui-monospace", "Menlo", "Consolas", "monospace")
+  BLUE = "#447099",
+  GRAY = "#404041",
+  GRAY_BODY = "#717171",
+  DIVIDER = "#E2E8EE"
 )
 
 # Series colors for charts, all from the brand palette: Posit Blue, then the
@@ -36,14 +30,14 @@ BRAND_FONTS <- list(
 # Posit Orange comes last, so it only appears on the busiest charts. Each color
 # is at least 3:1 against the white chart background.
 SERIES_COLORS <- c(
-  "#447099", # --posit-blue
-  "#72994E", # --green
-  "#9A4665", # --burgundy
-  "#419599", # --teal
-  "#717171", # --gray-300
-  "#22384C", # --blue-500
-  "#763218", # --orange-dark-2
-  "#EE6331" # --posit-orange
+  BRAND_COLORS$BLUE,
+  "#72994E", # green
+  "#9A4665", # burgundy
+  "#419599", # teal
+  BRAND_COLORS$GRAY_BODY,
+  "#22384C", # dark blue
+  "#763218", # dark orange
+  "#EE6331" # Posit Orange
 )
 
 # Name of the series that holds the groups folded away to limit the colors
@@ -205,13 +199,8 @@ usage_panel_height <- function(series, minimum = 340) {
 # Chart helpers
 # ==============================================
 
-# Chart type in Open Sans and Posit Gray, with hairline grid lines. Labels stay
-# gray whatever color their series is.
+# Keep chart labels gray regardless of the series color.
 usage_brand_layout <- function(p) {
-  font <- list(
-    family = paste(BRAND_FONTS$SANS, collapse = ", "),
-    color = BRAND_COLORS$GRAY
-  )
   axis <- list(
     gridcolor = BRAND_COLORS$DIVIDER,
     zerolinecolor = BRAND_COLORS$DIVIDER,
@@ -219,8 +208,7 @@ usage_brand_layout <- function(p) {
   )
   plotly::layout(
     p,
-    font = font,
-    hoverlabel = list(font = list(family = font$family)),
+    font = list(color = BRAND_COLORS$GRAY),
     xaxis = axis,
     yaxis = axis
   )
@@ -443,31 +431,11 @@ plot_container <- function(output_id, height) {
   plotly::plotlyOutput(output_id, height = paste0(height, "px"))
 }
 
-# The Bootstrap theme in Posit brand values. The fonts are served from www/ by
-# posit-tokens.css, so nothing is fetched from the web.
-usage_theme <- function() {
-  bslib::bs_theme(
-    version = 5,
-    primary = BRAND_COLORS$BLUE,
-    secondary = BRAND_COLORS$GRAY_BODY,
-    base_font = do.call(bslib::font_collection, as.list(BRAND_FONTS$SANS)),
-    heading_font = do.call(bslib::font_collection, as.list(BRAND_FONTS$SANS)),
-    code_font = do.call(bslib::font_collection, as.list(BRAND_FONTS$MONO)),
-    "body-color" = BRAND_COLORS$GRAY,
-    "headings-color" = BRAND_COLORS$GRAY,
-    "headings-font-weight" = 300,
-    "link-color" = BRAND_COLORS$BLUE
-  )
-}
-
 ui <- bslib::page_fluid(
-  theme = usage_theme(),
+  theme = bslib::bs_theme(preset = "shiny"),
   title = "Posit usage report",
   lang = "en",
-  tags$head(
-    tags$link(rel = "stylesheet", href = "posit-tokens.css"),
-    tags$link(rel = "stylesheet", href = "usage.css")
-  ),
+  tags$head(tags$link(rel = "stylesheet", href = "usage.css")),
   img(
     src = "posit-horiz-full-color.png",
     alt = "Posit",
@@ -476,7 +444,7 @@ ui <- bslib::page_fluid(
   div(
     class = "d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3",
     div(
-      h1("Posit usage report", class = "usage-title"),
+      h1("Posit usage report"),
       p(
         class = "usage-intro text-muted mb-0",
         "Monthly usage for each licensed product. Each product ID is one series. ",

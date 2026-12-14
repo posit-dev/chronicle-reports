@@ -2471,31 +2471,16 @@
   },
   "files": {
     "app.R": {
-      "checksum": "9e976f7c68808117b46d47b5e52111ea"
+      "checksum": "973d84942506683a9fc68e0ef6e68fc6"
     },
     "renv.lock": {
       "checksum": "c00c0b35a9f5915ade326aed38e2d242"
     },
-    "www/fonts/OpenSans-OFL.txt": {
-      "checksum": "925fdc2893725d6f20ee2830a9829569"
-    },
-    "www/fonts/OpenSans.ttf": {
-      "checksum": "97ccbcb8af5e377bc805698838e381fe"
-    },
-    "www/fonts/SourceCodePro-OFL.txt": {
-      "checksum": "e50ef7d55ba610ce6855f20f660d0955"
-    },
-    "www/fonts/SourceCodePro.ttf": {
-      "checksum": "270ac867bd41054c658e8622d6259580"
-    },
     "www/posit-horiz-full-color.png": {
       "checksum": "1970cfad259537c1c4be5d5ee0bc846a"
     },
-    "www/posit-tokens.css": {
-      "checksum": "bbff964f2dedb91f6755bed202699181"
-    },
     "www/usage.css": {
-      "checksum": "b823013040db4b115e5fe59ac367ccb5"
+      "checksum": "886b1029c0097604338c78d079ec723c"
     }
   },
   "users": null
