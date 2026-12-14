@@ -46,11 +46,13 @@ test_that("the scheduled report previews and attaches the dashboard export", {
   )
 })
 
-test_that("a scheduled render fails before writing JSON for a missing source", {
+test_that("a new installation can render before any data is collected", {
   directory <- withr::local_tempdir()
   withr::local_envvar(c(CHRONICLE_BASE_PATH = file.path(directory, "missing")))
-  expect_error(render_usage_report(directory), "Check CHRONICLE_BASE_PATH")
-  expect_length(list.files(directory, pattern = "\\.json$"), 0)
+  report <- render_usage_report(directory)
+  attachment <- attr(report, "rmd_output_metadata")$rsc_email_attachments[[1]]
+  tables <- chronicle_usage_from_json(file.path(directory, attachment))
+  expect_true(all(vapply(tables, nrow, integer(1)) == 0))
 })
 
 test_that("a scheduled render fails if one product directory is inaccessible", {
@@ -68,22 +70,4 @@ test_that("a scheduled render fails if one product directory is inaccessible", {
   directory <- withr::local_tempdir()
   expect_error(render_usage_report(directory), "workbench")
   expect_length(list.files(directory, pattern = "\\.json$"), 0)
-})
-
-test_that("a readable source with no recent activity can export empty tables", {
-  directory <- withr::local_tempdir()
-  path <- withr::local_tempdir()
-  withr::local_envvar(c(CHRONICLE_BASE_PATH = path))
-  write_usage_heartbeats(
-    data.frame(
-      timestamp = as.POSIXct("2000-01-01", tz = "UTC"),
-      host_name = "a"
-    ),
-    path,
-    "workbench/heartbeats"
-  )
-  report <- render_usage_report(directory)
-  attachment <- attr(report, "rmd_output_metadata")$rsc_email_attachments[[1]]
-  tables <- chronicle_usage_from_json(file.path(directory, attachment))
-  expect_true(all(vapply(tables, nrow, integer(1)) == 0))
 })

@@ -7,8 +7,7 @@
 chronicle_usage_data(
   base_path = Sys.getenv("CHRONICLE_BASE_PATH", APP_CONFIG$DEFAULT_BASE_PATH),
   months = 12,
-  today = lubridate::today("UTC"),
-  require_source = FALSE
+  today = lubridate::today("UTC")
 )
 }
 \arguments{
@@ -18,9 +17,6 @@ chronicle_usage_data(
 that contains \code{today}. The current month is therefore usually partial.}
 
 \item{today}{The date the window ends on. Defaults to the current UTC date.}
-
-\item{require_source}{If TRUE, stop when none of the input datasets are
-available. A readable dataset can still have zero rows in the window.}
 }
 \value{
 A list of five tibbles: \code{active_users} (\code{month}, \code{product},

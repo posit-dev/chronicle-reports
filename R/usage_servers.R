@@ -220,13 +220,14 @@ usage_heartbeat_chunks <- function(first_date, last_date) {
 #' `today - 1`.
 #'
 #' @param product `"connect"` or `"workbench"`.
-#' @param ds Curated heartbeat dataset, or NULL when unavailable.
+#' @param base_path Base path to Chronicle data directory.
 #' @param window Length-2 Date vector from `usage_window()`.
 #' @param today The as-of date.
 #' @return A tibble with the columns of `usage_empty_tables()$servers`.
 #' @noRd
-usage_read_heartbeats <- function(ds, product, window, today) {
+usage_read_heartbeats <- function(product, base_path, window, today) {
   empty <- usage_empty_tables()$servers
+  ds <- usage_open_dataset(paste0(product, "/heartbeats"), base_path)
   if (is.null(ds)) {
     return(empty)
   }

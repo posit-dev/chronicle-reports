@@ -138,6 +138,7 @@ test_that("old exports without servers load with it empty", {
 
 test_that("exporting a pre-heartbeat R object writes a named empty servers table", {
   tables <- fixture_tables()
+  empty <- tables$servers[0, ]
   tables$servers <- NULL
   file <- withr::local_tempfile(fileext = ".json")
   chronicle_usage_to_json(tables, file)
@@ -146,7 +147,7 @@ test_that("exporting a pre-heartbeat R object writes a named empty servers table
   expect_identical(names(parsed$tables), c(names(tables), "servers"))
   expect_identical(parsed$tables$servers, list())
 
-  tables$servers <- usage_empty_tables()$servers
+  tables$servers <- empty
   expect_equal(chronicle_usage_from_json(file), tables)
 })
 
