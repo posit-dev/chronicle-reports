@@ -272,11 +272,7 @@ test_that("retention can leave empty partition directories alongside usable data
   unlink(c(workbench_beats, snapshots))
 
   read_usage <- function() {
-    suppressMessages(chronicle_usage_data(
-      path,
-      today = USAGE_TEST_TODAY,
-      require_source = TRUE
-    ))
+    suppressMessages(chronicle_usage_data(path, today = USAGE_TEST_TODAY))
   }
   tables <- read_usage()
   expect_identical(unique(tables$servers$product), "connect")
@@ -284,9 +280,22 @@ test_that("retention can leave empty partition directories alongside usable data
   expect_identical(unique(tables$content_deployments$app_mode), "unknown")
 
   unlink(files)
-  expect_error(read_usage(), "No Chronicle usage datasets")
+  expect_true(all(vapply(read_usage(), nrow, integer(1)) == 0))
   writeLines("corrupt", workbench_beats[1])
   expect_error(read_usage(), "[Pp]arquet")
+})
+
+test_that("an inaccessible product directory stops a partial usage report", {
+  skip_on_os("windows")
+  path <- create_usage_fixture(withr::local_tempdir())
+  workbench <- file.path(path, "curated/v2/workbench")
+  withr::defer(Sys.chmod(workbench, "0700"))
+  Sys.chmod(workbench, "0000")
+  skip_if(file.access(workbench, 1L) == 0L, "Directory remains accessible")
+  expect_error(
+    chronicle_usage_data(path, today = USAGE_TEST_TODAY),
+    "workbench"
+  )
 })
 
 test_that("an existing heartbeat dataset with no rows in the window is empty", {
