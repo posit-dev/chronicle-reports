@@ -7,7 +7,7 @@
 chronicle_usage_data(
   base_path = Sys.getenv("CHRONICLE_BASE_PATH", APP_CONFIG$DEFAULT_BASE_PATH),
   months = 12,
-  today = Sys.Date()
+  today = lubridate::today("UTC")
 )
 }
 \arguments{
@@ -16,7 +16,7 @@ chronicle_usage_data(
 \item{months}{Number of calendar months to include, ending with the month
 that contains \code{today}. The current month is therefore usually partial.}
 
-\item{today}{The date the window ends on. Defaults to the current date.}
+\item{today}{The date the window ends on. Defaults to the current UTC date.}
 }
 \value{
 A list of five tibbles: \code{active_users} (\code{month}, \code{product},

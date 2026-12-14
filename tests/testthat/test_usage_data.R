@@ -6,6 +6,34 @@ usage_fixture_tables <- function() {
 
 month_of <- function(x) as.Date(paste0(x, "-01"))
 
+test_that("the default as-of date follows UTC in either local timezone", {
+  path <- withr::local_tempdir()
+  for (zone in c("Pacific/Kiritimati", "Etc/GMT+12")) {
+    withr::with_timezone(zone, {
+      before <- as.Date(Sys.time(), tz = "UTC")
+      tables <- suppressMessages(chronicle_usage_data(path))
+      expect_true(
+        attr(tables, "as_of") %in% c(before, as.Date(Sys.time(), tz = "UTC"))
+      )
+    })
+  }
+})
+
+test_that("monthly counts and content snapshots stop at the as-of day", {
+  path <- create_usage_fixture(withr::local_tempdir())
+  tables <- chronicle_usage_data(path, today = as.Date("2026-10-03"))
+  expect_equal(sum(tables$content_hits$hits), 11)
+  expect_equal(sum(tables$sessions$sessions), 3)
+  expect_equal(nrow(tables$content_deployments), 0)
+
+  published <- chronicle_usage_data(
+    path,
+    today = as.Date("2026-10-05")
+  )$content_deployments
+  expect_equal(published$deployments, 3)
+  expect_equal(published$app_mode, "shiny")
+})
+
 test_that("returns the five tables with the documented columns", {
   tables <- usage_fixture_tables()
 
@@ -151,6 +179,31 @@ test_that("an empty product_id is labelled rather than dropped", {
     unique(tables$content_hits$product_id),
     USAGE_UNSPECIFIED_PRODUCT
   )
+})
+
+test_that("legacy partitions preserve newer monthly usage fields", {
+  path <- create_usage_fixture(withr::local_tempdir())
+  expected <- chronicle_usage_data(path, today = USAGE_TEST_TODAY)
+  for (metric in c(
+    "connect/content_hits_totals_by_user",
+    "workbench/session_start_totals_by_user"
+  )) {
+    legacy <- dplyr::collect(chronicle_data(metric, path))[1, ]
+    legacy$product_id <- NULL
+    legacy$app_mode <- NULL
+    legacy$date <- as.Date("2020-01-01")
+    write_sample_parquet_internal(legacy, path, metric)
+  }
+  for (metric in c("connect_content_published", "connect_contents")) {
+    legacy <- dplyr::collect(chronicle_raw_data(metric, path))[1, ]
+    legacy <- dplyr::select(
+      legacy,
+      -dplyr::any_of(c("product_id", "app_mode", "Year", "Month", "Day"))
+    )
+    legacy$timestamp <- as.POSIXct("2020-01-01", tz = "UTC")
+    write_usage_raw(legacy, path, metric)
+  }
+  expect_equal(chronicle_usage_data(path, today = USAGE_TEST_TODAY), expected)
 })
 
 test_that("missing datasets give empty tables with the right columns", {

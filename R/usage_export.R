@@ -26,6 +26,10 @@ USAGE_EXPORT_SCHEMA_VERSION <- 1L
 #' }
 chronicle_usage_to_json <- function(tables, path) {
   window <- attr(tables, "window")
+  as_of <- attr(tables, "as_of")
+  if (is.null(as_of)) {
+    as_of <- lubridate::today("UTC")
+  }
   rows <- lapply(tables[USAGE_TABLE_NAMES], function(tbl) {
     if ("month" %in% names(tbl)) {
       tbl$month <- format(tbl$month, "%Y-%m")
@@ -41,10 +45,7 @@ chronicle_usage_to_json <- function(tables, path) {
     generated_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
     # The date the last month is counted up to, so a later reader can tell
     # whether that month was still in progress
-    as_of = format(
-      if (is.null(attr(tables, "as_of"))) Sys.Date() else attr(tables, "as_of"),
-      "%Y-%m-%d"
-    ),
+    as_of = format(as_of, "%Y-%m-%d"),
     first_month = if (!is.null(window)) format(window[1], "%Y-%m"),
     last_month = if (!is.null(window)) format(window[2], "%Y-%m"),
     tables = rows
