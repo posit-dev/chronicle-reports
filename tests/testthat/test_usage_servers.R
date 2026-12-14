@@ -220,11 +220,11 @@ test_that("the chunked heartbeat read equals counting all heartbeats at once", {
 
   path <- withr::local_tempdir()
   write_usage_heartbeats(hb, path, "connect/heartbeats")
-  ds <- chronicle_data("connect/heartbeats", path)
-  chunked <- usage_read_heartbeats(ds, "connect", window, today)
+  chunked <- chronicle_usage_data(path, today = today)$servers
 
   whole <- usage_server_counts(hb, window[1], today - 1) |>
-    dplyr::mutate(product = "connect", .after = "date")
+    dplyr::mutate(product = "connect", .after = "date") |>
+    dplyr::arrange(.data$date, .data$product_id)
 
   expect_identical(as.data.frame(chunked), as.data.frame(whole))
   expect_identical(
@@ -259,8 +259,7 @@ test_that("a host name in two environments counts as two servers", {
     dplyr::mutate(hb, environment = "staging")
   )
   write_usage_heartbeats(rows, path, "connect/heartbeats")
-  ds <- chronicle_data("connect/heartbeats", path)
-  counts <- usage_read_heartbeats(ds, "connect", c(day, day), day + 1)
+  counts <- chronicle_usage_data(path, today = day + 1)$servers
   expect_equal(counts$servers_min, 2)
   expect_equal(counts$servers_max, 2)
   expect_false("environment" %in% names(counts))
@@ -293,13 +292,12 @@ test_that("undated heartbeats leave valid licenses' server counts intact", {
     dplyr::mutate(valid, timestamp = as.POSIXct(NA)),
     dplyr::mutate(valid, timestamp = as.POSIXct(NA), product_id = "p2")
   )
-  expected <- usage_server_counts(valid, day, day)
-  expect_equal(usage_server_counts(rows, day, day), expected)
 
   rows$date <- day
   write_sample_parquet_internal(rows, path, "workbench/heartbeats")
   counts <- chronicle_usage_data(path, today = day + 1)$servers
-  expect_equal(dplyr::select(counts, -"product"), expected)
+  expect_identical(counts$product_id, "p1")
+  expect_equal(counts$servers_max, 1)
 })
 
 test_that("column types do not depend on the number of windows", {

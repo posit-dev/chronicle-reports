@@ -467,7 +467,7 @@
         "BugReports": "https://github.com/posit-dev/chronicle-reports/issues",
         "Depends": "R (>= 4.2.0)",
         "Imports": "arrow, bsicons, bslib, charlatan, connectapi, dplyr (>=\n1.1.0), DT, ggplot2, glue, jsonlite, lubridate, plotly, rlang,\nshiny, shinycssloaders, tidyr, withr (>= 3.0.2)",
-        "Suggests": "devtools (>= 2.4.6), rmarkdown, shinytest2, testthat (>=\n3.0.0), tibble (>= 3.3.0), xml2",
+        "Suggests": "devtools (>= 2.4.6), shinytest2, testthat (>= 3.0.0), tibble\n(>= 3.3.0)",
         "Encoding": "UTF-8",
         "Roxygen": "list(markdown = TRUE)",
         "Config/testthat/edition": "3",
@@ -477,12 +477,12 @@
         "RemoteHost": "api.github.com",
         "RemoteRepo": "chronicle-reports",
         "RemoteUsername": "posit-dev",
-        "RemoteRef": "41ad9a72bf2462e2eb8f1344e17b1647b87f2974",
-        "RemoteSha": "41ad9a72bf2462e2eb8f1344e17b1647b87f2974",
+        "RemoteRef": "42e3067976250944fa175df626db867ff15405ac",
+        "RemoteSha": "42e3067976250944fa175df626db867ff15405ac",
         "GithubRepo": "chronicle-reports",
         "GithubUsername": "posit-dev",
-        "GithubRef": "41ad9a72bf2462e2eb8f1344e17b1647b87f2974",
-        "GithubSHA1": "41ad9a72bf2462e2eb8f1344e17b1647b87f2974",
+        "GithubRef": "42e3067976250944fa175df626db867ff15405ac",
+        "GithubSHA1": "42e3067976250944fa175df626db867ff15405ac",
         "NeedsCompilation": "no",
         "Packaged": "2026-12-12 01:26:43 UTC; root",
         "Author": "Mark Tucker [aut, cre],\n  Matt Urbina [aut],\n  Tim Margheim [aut],\n  Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
@@ -2487,7 +2487,7 @@
   },
   "files": {
     "renv.lock": {
-      "checksum": "f2fde9df416d1e42da568bb8f45d7f3a"
+      "checksum": "5246497aabc709c6d2af3e763a7f04cb"
     },
     "usage-export.Rmd": {
       "checksum": "1d27fb88309dca4af8ea3bab6b560c5b"

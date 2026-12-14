@@ -209,7 +209,12 @@ test_that("opening an older custom sample preserves its contents", {
   writeLines("{}", saved)
   expect_error(chronicle_sample_data(base_path = path), "empty directory")
   expect_identical(readLines(saved), "{}")
-  expect_true(dir.exists(file.path(path, "daily", "v2", "connect_content_published")))
+  expect_true(dir.exists(file.path(
+    path,
+    "daily",
+    "v2",
+    "connect_content_published"
+  )))
 })
 
 test_that("custom samples remain separate from the session's default sample", {

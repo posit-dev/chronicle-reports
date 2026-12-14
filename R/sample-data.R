@@ -125,7 +125,9 @@ chronicle_sample_data <- function(refresh = FALSE, base_path = NULL) {
       return(sample_dir)
     }
     if (refresh || is.null(base_path)) {
-      if (unlink(path.expand(sample_dir), recursive = TRUE, expand = FALSE) != 0L) {
+      if (
+        unlink(path.expand(sample_dir), recursive = TRUE, expand = FALSE) != 0L
+      ) {
         stop("Could not replace sample directory: ", sample_dir, call. = FALSE)
       }
     } else if (
@@ -133,7 +135,8 @@ chronicle_sample_data <- function(refresh = FALSE, base_path = NULL) {
         length(list.files(sample_dir, all.files = TRUE, no.. = TRUE)) > 0L
     ) {
       stop(
-        "Cannot create current sample data in ", sample_dir,
+        "Cannot create current sample data in ",
+        sample_dir,
         ". Use an empty directory, or set refresh = TRUE to replace the ",
         "entire directory and its contents.",
         call. = FALSE
