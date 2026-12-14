@@ -456,10 +456,9 @@ chart_card <- function(title, output_id, controls = NULL, caption = NULL) {
 }
 
 SERVERS_CAPTION <- paste(
-  "Band = lowest to highest number of servers reporting in any 5-minute",
-  "window that day.",
-  "A product ID has points only from its first to its last heartbeat.",
-  "The last (as-of) day is not included."
+  "The band shows the daily range of server counts across five-minute",
+  "windows. The line shows the median. For a single day, a vertical bar",
+  "shows the range. The chart excludes the report date."
 )
 
 # The container for a plot, `height` pixels tall
@@ -687,7 +686,7 @@ server <- function(input, output, session) {
         paste0(product, "_servers"),
         function() usage_servers_series(tables()$servers, product),
         function(series) {
-          # The last complete UTC day ends at midnight on the as-of date.
+          # Extend the axis to midnight so the full preceding day is visible.
           usage_servers_chart(series, x_range = c(months()[1], today()))
         },
         stacked = TRUE,
