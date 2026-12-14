@@ -1,8 +1,5 @@
 # Sample data generation for Chronicle Reports
 
-# Package-level environment to cache sample data path
-.chronicle_sample_env <- new.env(parent = emptyenv())
-
 # Days of history in the sample data, ending yesterday: about six months, so
 # monthly views have several months to show.
 SAMPLE_DAYS <- 180L
@@ -43,7 +40,8 @@ SAMPLE_APP_MODES <- list(
 #'
 #' This function creates a sample Chronicle data directory for
 #' exploring package functionality without needing access to real Chronicle
-#' data. The sample data is created once per R session and cached.
+#' data. By default, the function reuses the same temporary directory
+#' throughout the R session.
 #'
 #' The sample data covers about six months, ending yesterday, and includes:
 #' \itemize{
@@ -75,16 +73,22 @@ SAMPLE_APP_MODES <- list(
 #' over the period and persist once created. Viewers and Workbench users start
 #' using the products one after another, so activity grows over the period.
 #'
-#' @param refresh Logical. If TRUE, regenerate sample data even if cached.
-#'   Default is FALSE. When FALSE, the function reuses existing valid data for
-#'   both default temp directories and custom paths. When TRUE, data is always
-#'   regenerated to ensure freshness.
-#' @param base_path Character path to directory where sample data should be
-#'   created. If NULL (default), creates in a temporary directory that is
-#'   cached and automatically cleaned up at session end. If specified, creates
-#'   data at the given path with no automatic cleanup. When \code{refresh=FALSE}
-#'   and the directory exists, the function validates the structure and reuses
-#'   existing data if valid, otherwise regenerates.
+#' @param refresh Logical. Defaults to `FALSE`. Setting `refresh = TRUE`
+#'   **deletes the entire directory, including any unrelated files**, before
+#'   generating new sample data.
+#' @param base_path Path to the sample directory. The default (`NULL`) uses
+#'   a temporary directory that R removes when the session ends. A custom
+#'   directory persists across sessions.
+#'
+#'   If you supply a path and leave `refresh = FALSE` (the default), the
+#'   function checks the directory before writing any files.
+#'
+#'   * If the directory is empty or doesn't exist, it creates sample data.
+#'   * If the directory contains the expected folders for Connect publish
+#'     events and both Connect and Workbench heartbeats, it reuses the sample.
+#'   * Otherwise, it stops with an error and leaves the directory untouched.
+#'     This includes older samples that lack one of those folders. Choose a
+#'     new path to keep the old sample.
 #'
 #' @return Character path to the sample Chronicle data directory
 #'
@@ -118,66 +122,38 @@ SAMPLE_APP_MODES <- list(
 #' # For custom directories, manual cleanup is needed
 #' unlink(custom_dir, recursive = TRUE)
 chronicle_sample_data <- function(refresh = FALSE, base_path = NULL) {
-  # Check if we have a cached path and it still exists (default paths only)
-  if (
-    !refresh &&
-      is.null(base_path) &&
-      exists("sample_path", envir = .chronicle_sample_env)
-  ) {
-    cached_path <- get("sample_path", envir = .chronicle_sample_env)
-    if (dir.exists(cached_path)) {
-      return(cached_path)
-    }
-  }
-
-  # Determine which directory to use
-  if (is.null(base_path)) {
-    sample_dir <- file.path(tempdir(), "chronicle-sample-data")
+  sample_dir <- if (is.null(base_path)) {
+    file.path(tempdir(), "chronicle-sample-data")
   } else {
-    sample_dir <- base_path
+    base_path
   }
 
-  # For custom paths with refresh=FALSE, check if we can reuse existing data
-  if (!is.null(base_path) && !refresh) {
-    if (validate_sample_data_structure(sample_dir)) {
-      # Valid existing data, return path without regenerating
+  if (dir.exists(sample_dir)) {
+    if (!refresh && validate_sample_data_structure(sample_dir)) {
       message("Using existing sample data at: ", sample_dir)
       return(sample_dir)
     }
-    # Invalid or missing structure, will regenerate below
-    if (dir.exists(sample_dir)) {
-      message("Invalid sample data structure detected, regenerating...")
+    if (refresh || is.null(base_path)) {
+      if (
+        unlink(path.expand(sample_dir), recursive = TRUE, expand = FALSE) != 0L
+      ) {
+        stop("Could not replace sample directory: ", sample_dir, call. = FALSE)
+      }
+    } else if (
+      file.access(sample_dir, 4L) != 0L ||
+        length(list.files(sample_dir, all.files = TRUE, no.. = TRUE)) > 0L
+    ) {
+      stop(
+        "Cannot create current sample data in ",
+        sample_dir,
+        ". Use an empty directory, or set refresh = TRUE to replace the ",
+        "entire directory and its contents.",
+        call. = FALSE
+      )
     }
   }
 
-  # Remove if it exists (in case of refresh)
-  if (dir.exists(sample_dir)) {
-    unlink(sample_dir, recursive = TRUE)
-  }
-
-  # Create the sample data
   create_sample_chronicle_data_internal(sample_dir)
-
-  # Cache the path
-  assign("sample_path", sample_dir, envir = .chronicle_sample_env)
-
-  # Register cleanup on exit (only for default paths)
-  if (is.null(base_path)) {
-    reg.finalizer(
-      .chronicle_sample_env,
-      function(e) {
-        if (exists("sample_path", envir = e)) {
-          path <- get("sample_path", envir = e)
-          if (dir.exists(path)) {
-            unlink(path, recursive = TRUE)
-          }
-        }
-      },
-      onexit = TRUE
-    )
-  }
-
-  sample_dir
 }
 
 #' Validate sample data directory structure
@@ -203,8 +179,7 @@ validate_sample_data_structure <- function(path) {
     return(FALSE)
   }
 
-  # Samples from before product ids, deployments and heartbeats were added lack
-  # the raw publish events or the heartbeats, so regenerate them
+  # Older sample directories can lack raw publish events or heartbeats.
   dir.exists(file.path(path, "daily", "v2", "connect_content_published")) &&
     dir.exists(file.path(curated_path, "connect", "heartbeats")) &&
     dir.exists(file.path(curated_path, "workbench", "heartbeats"))
