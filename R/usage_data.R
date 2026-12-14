@@ -44,13 +44,15 @@ usage_window <- function(months, today) {
 #' @noRd
 usage_label_product <- function(x) {
   x <- as.character(x)
-  ifelse(is.na(x) | x == "", USAGE_UNSPECIFIED_PRODUCT, x)
+  x[is.na(x) | x == ""] <- USAGE_UNSPECIFIED_PRODUCT
+  x
 }
 
 #' @noRd
 usage_label_app_mode <- function(x) {
   x <- as.character(x)
-  ifelse(is.na(x) | x == "", USAGE_UNKNOWN_APP_MODE, x)
+  x[is.na(x) | x == ""] <- USAGE_UNKNOWN_APP_MODE
+  x
 }
 
 #' Empty versions of the five report tables
@@ -96,13 +98,20 @@ usage_empty_tables <- function(window = NULL) {
   tables
 }
 
-#' Add constant columns that older datasets may not have
+#' Read optional text columns across Parquet schema versions
 #' @noRd
-usage_with_defaults <- function(ds, defaults) {
-  for (col in setdiff(names(defaults), names(ds))) {
-    ds <- dplyr::mutate(ds, !!!stats::setNames(list(defaults[[col]]), col))
+usage_optional_strings <- function(ds, columns) {
+  missing <- setdiff(columns, names(ds))
+  if (!length(missing)) {
+    return(ds)
   }
-  ds
+  # Arrow infers the schema from the first file. Request known optional fields
+  # so later files retain their values and older files supply nulls.
+  schema <- ds$schema
+  for (col in missing) {
+    schema <- schema$AddField(length(schema), arrow::field(col, arrow::utf8()))
+  }
+  ds$WithSchema(schema)
 }
 
 #' Count distinct users per month and product
@@ -126,9 +135,8 @@ usage_monthly_users <- function(users, product) {
 #' Connect content hits and active users from the curated per-user hits
 #' @return list(active_users, content_hits)
 #' @noRd
-usage_read_connect_hits <- function(base_path, window) {
+usage_read_connect_hits <- function(ds, dates) {
   empty <- usage_empty_tables()
-  ds <- chronicle_data("connect/content_hits_totals_by_user", base_path)
   if (is.null(ds)) {
     return(list(
       active_users = empty$active_users,
@@ -137,8 +145,8 @@ usage_read_connect_hits <- function(base_path, window) {
   }
 
   ds <- ds |>
-    usage_with_defaults(list(product_id = "", app_mode = "")) |>
-    dplyr::filter(.data$date >= !!window[1]) |>
+    usage_optional_strings(c("product_id", "app_mode")) |>
+    dplyr::filter(.data$date >= !!dates[1], .data$date <= !!dates[2]) |>
     dplyr::mutate(
       authenticated = !is.na(.data$user_guid) & .data$user_guid != ""
     )
@@ -178,41 +186,58 @@ usage_read_connect_hits <- function(base_path, window) {
   )
 }
 
-#' Load a raw daily dataset, or NULL (with a message) when it is absent
+#' Open an optional usage dataset, or return NULL when it has no input files
 #' @noRd
-usage_open_raw <- function(metric, base_path) {
-  path <- chronicle_path(base_path, metric, "daily")
-  if (!chronicle_dataset_exists(path)) {
-    message("Chronicle dataset '", metric, "' not found at ", path)
+usage_open_dataset <- function(metric, base_path, raw = FALSE) {
+  if (raw) {
+    path <- chronicle_path(base_path, metric, "daily")
+    if (!chronicle_dataset_exists(path)) {
+      message("Chronicle dataset '", metric, "' not found at ", path)
+      return(NULL)
+    }
+    dataset <- chronicle_raw_data(metric, base_path)
+  } else {
+    dataset <- chronicle_data(metric, base_path)
+  }
+
+  # Retention can leave the partition directories in place after deleting
+  # their last file. Use Arrow's discovered files so read errors propagate.
+  if (!is.null(dataset) && length(dataset$files) == 0L) {
+    message("No Parquet files remain for Chronicle dataset '", metric, "'.")
     return(NULL)
   }
-  chronicle_raw_data(metric, base_path)
+  dataset
 }
 
 #' Connect deployments from raw publish events, typed by the latest snapshot
 #' @noRd
-usage_read_connect_deployments <- function(base_path, window) {
+usage_read_connect_deployments <- function(published, base_path, dates) {
   empty <- usage_empty_tables()$content_deployments
-  published <- usage_open_raw("connect_content_published", base_path)
   if (is.null(published)) {
     return(empty)
   }
 
-  since <- as.POSIXct(format(window[1]), tz = "UTC")
-  year_since <- as.integer(format(window[1], "%Y"))
+  since <- as.POSIXct(dates[1], tz = "UTC")
+  until <- as.POSIXct(dates[2] + 1, tz = "UTC")
+  year_since <- as.integer(format(dates[1], "%Y"))
 
   published <- published |>
-    usage_with_defaults(list(product_id = "")) |>
-    dplyr::filter(.data$Year >= !!year_since, .data$timestamp >= !!since) |>
+    usage_optional_strings("product_id") |>
+    dplyr::filter(
+      .data$Year >= !!year_since,
+      .data$timestamp >= !!since,
+      .data$timestamp < !!until
+    ) |>
     dplyr::select("timestamp", "product_id", "content_guid") |>
-    dplyr::collect()
+    dplyr::collect() |>
+    dplyr::mutate(product_id = usage_label_product(.data$product_id))
   if (nrow(published) == 0) {
     return(empty)
   }
 
   # A content item's type can change, so use its most recent snapshot. Content
   # that is in no snapshot (for example, since deleted) has an unknown type.
-  types <- usage_open_raw("connect_contents", base_path)
+  types <- usage_open_dataset("connect_contents", base_path, raw = TRUE)
   latest <- if (is.null(types)) {
     dplyr::tibble(
       product_id = character(),
@@ -221,15 +246,17 @@ usage_read_connect_deployments <- function(base_path, window) {
     )
   } else {
     types |>
-      usage_with_defaults(list(product_id = "")) |>
+      usage_optional_strings(c("product_id", "app_mode")) |>
       dplyr::filter(
         .data$Year >= !!year_since,
         .data$timestamp >= !!since,
+        .data$timestamp < !!until,
         # Only read snapshot rows for content that was published in the window
         .data$guid %in% !!unique(published$content_guid)
       ) |>
       dplyr::select("timestamp", "product_id", "guid", "app_mode") |>
       dplyr::collect() |>
+      dplyr::mutate(product_id = usage_label_product(.data$product_id)) |>
       dplyr::group_by(.data$product_id, .data$guid) |>
       dplyr::slice_max(.data$timestamp, n = 1, with_ties = FALSE) |>
       dplyr::ungroup() |>
@@ -240,7 +267,6 @@ usage_read_connect_deployments <- function(base_path, window) {
     dplyr::left_join(latest, by = c("product_id", "content_guid")) |>
     dplyr::mutate(
       month = usage_month(.data$timestamp),
-      product_id = usage_label_product(.data$product_id),
       app_mode = usage_label_app_mode(.data$app_mode)
     ) |>
     dplyr::group_by(.data$month, .data$product_id, .data$app_mode) |>
@@ -255,17 +281,17 @@ usage_read_connect_deployments <- function(base_path, window) {
 #' Workbench active users and session starts from curated per-user starts
 #' @return list(active_users, sessions)
 #' @noRd
-usage_read_workbench_sessions <- function(base_path, window) {
+usage_read_workbench_sessions <- function(ds, dates) {
   empty <- usage_empty_tables()
-  ds <- chronicle_data("workbench/session_start_totals_by_user", base_path)
   if (is.null(ds)) {
     return(list(active_users = empty$active_users, sessions = empty$sessions))
   }
 
   ds <- ds |>
-    usage_with_defaults(list(product_id = "")) |>
+    usage_optional_strings("product_id") |>
     dplyr::filter(
-      .data$date >= !!window[1],
+      .data$date >= !!dates[1],
+      .data$date <= !!dates[2],
       !is.na(.data$user_guid),
       .data$user_guid != ""
     )
@@ -332,7 +358,9 @@ usage_read_workbench_sessions <- function(base_path, window) {
 #' @param base_path Base path to Chronicle data directory
 #' @param months Number of calendar months to include, ending with the month
 #'   that contains `today`. The current month is therefore usually partial.
-#' @param today The date the window ends on. Defaults to the current date.
+#' @param today The date the window ends on. Defaults to the current UTC date.
+#' @param require_source If TRUE, stop when none of the input datasets are
+#'   available. A readable dataset can still have zero rows in the window.
 #'
 #' @return A list of five tibbles: `active_users` (`month`, `product`,
 #'   `product_id`, `users`), `content_hits` (`month`, `product_id`, `app_mode`,
@@ -355,12 +383,36 @@ usage_read_workbench_sessions <- function(base_path, window) {
 chronicle_usage_data <- function(
   base_path = Sys.getenv("CHRONICLE_BASE_PATH", APP_CONFIG$DEFAULT_BASE_PATH),
   months = 12,
-  today = Sys.Date()
+  today = lubridate::today("UTC"),
+  require_source = FALSE
 ) {
+  today <- as.Date(today, tz = "UTC")
   window <- usage_window(months, today)
-
-  connect <- usage_read_connect_hits(base_path, window)
-  workbench <- usage_read_workbench_sessions(base_path, window)
+  dates <- c(window[1], today)
+  sources <- list(
+    hits = usage_open_dataset("connect/content_hits_totals_by_user", base_path),
+    sessions = usage_open_dataset(
+      "workbench/session_start_totals_by_user",
+      base_path
+    ),
+    published = usage_open_dataset(
+      "connect_content_published",
+      base_path,
+      raw = TRUE
+    ),
+    connect_beats = usage_open_dataset("connect/heartbeats", base_path),
+    workbench_beats = usage_open_dataset("workbench/heartbeats", base_path)
+  )
+  if (require_source && all(vapply(sources, is.null, logical(1)))) {
+    stop(
+      "No Chronicle usage datasets were found at ",
+      base_path,
+      ". Check CHRONICLE_BASE_PATH and the report's read permissions.",
+      call. = FALSE
+    )
+  }
+  connect <- usage_read_connect_hits(sources$hits, dates)
+  workbench <- usage_read_workbench_sessions(sources$sessions, dates)
 
   tables <- list(
     active_users = dplyr::bind_rows(
@@ -368,11 +420,15 @@ chronicle_usage_data <- function(
       workbench$active_users
     ),
     content_hits = connect$content_hits,
-    content_deployments = usage_read_connect_deployments(base_path, window),
+    content_deployments = usage_read_connect_deployments(
+      sources$published,
+      base_path,
+      dates
+    ),
     sessions = workbench$sessions,
     servers = dplyr::bind_rows(
-      usage_read_heartbeats("connect", base_path, window, today),
-      usage_read_heartbeats("workbench", base_path, window, today)
+      usage_read_heartbeats(sources$connect_beats, "connect", window, today),
+      usage_read_heartbeats(sources$workbench_beats, "workbench", window, today)
     )
   )
 
