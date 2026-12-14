@@ -15,11 +15,10 @@ chronicle_data(
 \item{base_path}{Base path to Chronicle data directory}
 }
 \value{
-Arrow dataset object, or \code{NULL} (with a message) when the curated
-dataset directory does not exist yet -- for example on a new install
-where the Chronicle Agent has not completed its first
-collection and curation cycle, or when data for that product is not
-being collected.
+An Arrow dataset, or \code{NULL} with a message if the curated dataset
+directory is missing or contains no Parquet files. This can happen
+before Chronicle writes the first file or after retention removes the
+last one. Permission and read errors propagate to the caller.
 }
 \description{
 Loads curated Chronicle metric data. This is the
