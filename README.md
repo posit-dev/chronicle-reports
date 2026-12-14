@@ -133,7 +133,7 @@ When unset all available data is loaded by default.
 
 ## Available Reports
 
-Chronicle Reports includes two comprehensive dashboards and a usage report. List available reports at any time:
+For scheduled email, install [Chronicle Usage Export](#schedule-a-monthly-usage-export) from the Connect Gallery. The package also includes three interactive Shiny apps.
 
 ```r
 chronicle.reports::chronicle_list_apps()
@@ -206,6 +206,42 @@ chronicle.reports::chronicle_run_app("usage")
 
 The current month is still in progress, so it is marked with an asterisk and will usually look lower than a complete month.
 
+### Schedule a monthly usage export
+
+**Chronicle Usage Export** is an R Markdown report that Connect can render and email on a schedule. It produces the same aggregate JSON as the Shiny Usage Report's **Download data (JSON)** button. You can install it independently of the Shiny app.
+
+Only Connect administrators can see **Chronicle Usage Export** in the Gallery. It requires Posit Connect 2026.08.0 or later with Chronicle enabled. If **Chronicle Reports** is missing from the Gallery, add this feed to your Connect configuration. When configuring feeds, include any default feeds you want to keep. See [Gallery feeds in the Connect Admin Guide](https://docs.posit.co/connect/admin/connect-gallery/#gallery-feeds).
+
+```ini
+[GalleryFeed "chronicle"]
+Name = "Chronicle Reports"
+URL = "https://raw.githubusercontent.com/posit-dev/chronicle-reports/refs/heads/main/extensions.json"
+```
+
+#### Install and preview
+
+1. In **Content → Gallery → Chronicle Reports**, click **Add** on **Chronicle Usage Export**. Connect publishes the R Markdown source as a separate content item. Installing it sends no email.
+2. Give the report's [run-as account](#granting-access-to-chronicle-data) read access to the raw and curated data under `/var/lib/posit-chronicle/data`. To use a different directory or an S3 prefix, set `CHRONICLE_BASE_PATH` in the report's **Vars** panel. For S3, the scheduled process needs credentials to list the prefix and read its objects.
+3. Open the report. Click **Refresh** if you changed the path or permissions. Expand **Inspect the JSON export** or click **Download the JSON export** to review what you would send.
+
+The JSON can contain empty tables before Chronicle collects its first data or when there is no activity in the reporting window. If you expected usage, check the path and read permissions before scheduling delivery.
+
+#### Try one email
+
+If Connect has email configured, open **Settings → Access**. Under **Email**, select **just me** and click **Send**. The only attachment is the JSON file you just reviewed. This sends one message without creating a schedule.
+
+#### Schedule monthly delivery
+
+1. In **Settings → Schedule**, turn on **Render on a schedule**, choose **Monthly**, and set the time zone to **UTC**. We recommend the **second day of each month** to give Chronicle time to collect the previous month's data.
+2. Enable **Send email after update**, choose the recipients, and save the schedule. Connect attaches the JSON from each new render. The owner also receives scheduled mail unless they unsubscribe.
+
+Each export covers the previous 11 calendar months and the current month so far. For example, a December 2 export covers January through November and the first part of December. Daily server counts can extend through December 1.
+
+To stop email and keep updating the report, clear **Send email after update**. To stop scheduled renders as well, turn off **Render on a schedule**. Save your changes.
+
+For a pilot with a recipient outside Connect, give a regular Connect user viewer access to the report and select them under **Additional recipients**. They can review the JSON and forward it to the agreed recipient if your organization's policy allows.
+
+For a closer look at individual users, content, or sessions, open the [Connect Dashboard](#connect-dashboard) or the [Workbench Dashboard](#workbench-dashboard).
 
 ## Publishing to Posit Connect
 

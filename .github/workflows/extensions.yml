@@ -15,6 +15,7 @@ jobs:
         extension:
           - connect
           - workbench
+          - usage-export
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -60,6 +61,16 @@ jobs:
           ref: ${{ github.ref_name }}
           token: ${{ steps.generate-token.outputs.token }}
 
+      - name: Select apps with Gallery metadata
+        run: |
+          mkdir .gallery
+          for manifest in inst/apps/*/manifest.json; do
+            is_extension=$(jq '.extension != null' "$manifest")
+            if [[ "$is_extension" == true ]]; then
+              ln -s "$PWD/${manifest%/*}" .gallery/
+            fi
+          done
+
       - uses: posit-dev/connect-gallery-action@main
         with:
-          extensions-dir: inst/apps
+          extensions-dir: .gallery
