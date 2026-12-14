@@ -44,13 +44,15 @@ usage_window <- function(months, today) {
 #' @noRd
 usage_label_product <- function(x) {
   x <- as.character(x)
-  ifelse(is.na(x) | x == "", USAGE_UNSPECIFIED_PRODUCT, x)
+  x[is.na(x) | x == ""] <- USAGE_UNSPECIFIED_PRODUCT
+  x
 }
 
 #' @noRd
 usage_label_app_mode <- function(x) {
   x <- as.character(x)
-  ifelse(is.na(x) | x == "", USAGE_UNKNOWN_APP_MODE, x)
+  x[is.na(x) | x == ""] <- USAGE_UNKNOWN_APP_MODE
+  x
 }
 
 #' Empty versions of the five report tables
@@ -96,13 +98,20 @@ usage_empty_tables <- function(window = NULL) {
   tables
 }
 
-#' Add constant columns that older datasets may not have
+#' Read optional text columns across Parquet schema versions
 #' @noRd
-usage_with_defaults <- function(ds, defaults) {
-  for (col in setdiff(names(defaults), names(ds))) {
-    ds <- dplyr::mutate(ds, !!!stats::setNames(list(defaults[[col]]), col))
+usage_optional_strings <- function(ds, columns) {
+  missing <- setdiff(columns, names(ds))
+  if (!length(missing)) {
+    return(ds)
   }
-  ds
+  # Arrow infers the schema from the first file. Request known optional fields
+  # so later files retain their values and older files supply nulls.
+  schema <- ds$schema
+  for (col in missing) {
+    schema <- schema$AddField(length(schema), arrow::field(col, arrow::utf8()))
+  }
+  ds$WithSchema(schema)
 }
 
 #' Count distinct users per month and product
@@ -126,7 +135,7 @@ usage_monthly_users <- function(users, product) {
 #' Connect content hits and active users from the curated per-user hits
 #' @return list(active_users, content_hits)
 #' @noRd
-usage_read_connect_hits <- function(base_path, window) {
+usage_read_connect_hits <- function(base_path, dates) {
   empty <- usage_empty_tables()
   ds <- chronicle_data("connect/content_hits_totals_by_user", base_path)
   if (is.null(ds)) {
@@ -137,8 +146,8 @@ usage_read_connect_hits <- function(base_path, window) {
   }
 
   ds <- ds |>
-    usage_with_defaults(list(product_id = "", app_mode = "")) |>
-    dplyr::filter(.data$date >= !!window[1]) |>
+    usage_optional_strings(c("product_id", "app_mode")) |>
+    dplyr::filter(.data$date >= !!dates[1], .data$date <= !!dates[2]) |>
     dplyr::mutate(
       authenticated = !is.na(.data$user_guid) & .data$user_guid != ""
     )
@@ -195,23 +204,29 @@ usage_open_raw <- function(metric, base_path) {
   dataset
 }
 
-#' Connect deployments from raw publish events, typed by the latest snapshot
+#' Connect deployments by the latest content snapshot in the reporting window
 #' @noRd
-usage_read_connect_deployments <- function(base_path, window) {
+usage_read_connect_deployments <- function(base_path, dates) {
   empty <- usage_empty_tables()$content_deployments
   published <- usage_open_raw("connect_content_published", base_path)
   if (is.null(published)) {
     return(empty)
   }
 
-  since <- as.POSIXct(format(window[1]), tz = "UTC")
-  year_since <- as.integer(format(window[1], "%Y"))
+  since <- as.POSIXct(dates[1], tz = "UTC")
+  until <- as.POSIXct(dates[2] + 1, tz = "UTC")
+  year_since <- as.integer(format(dates[1], "%Y"))
 
   published <- published |>
-    usage_with_defaults(list(product_id = "")) |>
-    dplyr::filter(.data$Year >= !!year_since, .data$timestamp >= !!since) |>
+    usage_optional_strings("product_id") |>
+    dplyr::filter(
+      .data$Year >= !!year_since,
+      .data$timestamp >= !!since,
+      .data$timestamp < !!until
+    ) |>
     dplyr::select("timestamp", "product_id", "content_guid") |>
-    dplyr::collect()
+    dplyr::collect() |>
+    dplyr::mutate(product_id = usage_label_product(.data$product_id))
   if (nrow(published) == 0) {
     return(empty)
   }
@@ -227,15 +242,17 @@ usage_read_connect_deployments <- function(base_path, window) {
     )
   } else {
     types |>
-      usage_with_defaults(list(product_id = "")) |>
+      usage_optional_strings(c("product_id", "app_mode")) |>
       dplyr::filter(
         .data$Year >= !!year_since,
         .data$timestamp >= !!since,
+        .data$timestamp < !!until,
         # Only read snapshot rows for content that was published in the window
         .data$guid %in% !!unique(published$content_guid)
       ) |>
       dplyr::select("timestamp", "product_id", "guid", "app_mode") |>
       dplyr::collect() |>
+      dplyr::mutate(product_id = usage_label_product(.data$product_id)) |>
       dplyr::group_by(.data$product_id, .data$guid) |>
       dplyr::slice_max(.data$timestamp, n = 1, with_ties = FALSE) |>
       dplyr::ungroup() |>
@@ -246,7 +263,6 @@ usage_read_connect_deployments <- function(base_path, window) {
     dplyr::left_join(latest, by = c("product_id", "content_guid")) |>
     dplyr::mutate(
       month = usage_month(.data$timestamp),
-      product_id = usage_label_product(.data$product_id),
       app_mode = usage_label_app_mode(.data$app_mode)
     ) |>
     dplyr::group_by(.data$month, .data$product_id, .data$app_mode) |>
@@ -261,7 +277,7 @@ usage_read_connect_deployments <- function(base_path, window) {
 #' Workbench active users and session starts from curated per-user starts
 #' @return list(active_users, sessions)
 #' @noRd
-usage_read_workbench_sessions <- function(base_path, window) {
+usage_read_workbench_sessions <- function(base_path, dates) {
   empty <- usage_empty_tables()
   ds <- chronicle_data("workbench/session_start_totals_by_user", base_path)
   if (is.null(ds)) {
@@ -269,9 +285,10 @@ usage_read_workbench_sessions <- function(base_path, window) {
   }
 
   ds <- ds |>
-    usage_with_defaults(list(product_id = "")) |>
+    usage_optional_strings("product_id") |>
     dplyr::filter(
-      .data$date >= !!window[1],
+      .data$date >= !!dates[1],
+      .data$date <= !!dates[2],
       !is.na(.data$user_guid),
       .data$user_guid != ""
     )
@@ -323,7 +340,9 @@ usage_read_workbench_sessions <- function(base_path, window) {
 #' - **Content hits**: hits by authenticated and anonymous visitors. Hits with a
 #'   missing or empty user id are anonymous.
 #' - **Content deployments**: Connect publish events, so redeploying an item
-#'   counts each time. `unique_content` counts each item once.
+#'   counts each time. `unique_content` counts each item once. The content
+#'   type comes from the latest snapshot of the item in the reporting
+#'   window, through `today`. If the type is unavailable, it is `"unknown"`.
 #' - **Sessions**: started Workbench sessions by IDE (`session_type`).
 #' - **Servers running**: daily, not monthly. Time is cut into 5-minute UTC
 #'   windows and a host is running in a window if it sent a heartbeat in that
@@ -338,7 +357,9 @@ usage_read_workbench_sessions <- function(base_path, window) {
 #' @param base_path Base path to Chronicle data directory
 #' @param months Number of calendar months to include, ending with the month
 #'   that contains `today`. The current month is therefore usually partial.
-#' @param today The date the window ends on. Defaults to the current date.
+#' @param today Reporting date. Defaults to the current UTC date. Monthly
+#'   totals include activity through `today`. Daily server counts end no
+#'   later than the previous UTC day.
 #'
 #' @return A list of five tibbles: `active_users` (`month`, `product`,
 #'   `product_id`, `users`), `content_hits` (`month`, `product_id`, `app_mode`,
@@ -347,8 +368,8 @@ usage_read_workbench_sessions <- function(base_path, window) {
 #'   `product_id`, `session_type`, `sessions`) and `servers` (`date`, `product`,
 #'   `product_id`, `servers_min`, `servers_max`, `servers_median`).
 #'   `month` is the first day of the month and `date` a day.
-#'   The reporting window is stored in the `"window"` attribute and the date it
-#'   was built for in the `"as_of"` attribute.
+#'   The `"window"` attribute holds the first day of the first and last
+#'   months. The `"as_of"` attribute holds the reporting date (`today`).
 #'   Missing or empty datasets contribute no rows. For example, if Workbench
 #'   has no heartbeats yet, `servers` can still contain Connect counts.
 #'   Permission and read errors stop the report.
@@ -363,12 +384,14 @@ usage_read_workbench_sessions <- function(base_path, window) {
 chronicle_usage_data <- function(
   base_path = Sys.getenv("CHRONICLE_BASE_PATH", APP_CONFIG$DEFAULT_BASE_PATH),
   months = 12,
-  today = Sys.Date()
+  today = lubridate::today("UTC")
 ) {
+  today <- as.Date(today, tz = "UTC")
   window <- usage_window(months, today)
+  dates <- c(window[1], today)
 
-  connect <- usage_read_connect_hits(base_path, window)
-  workbench <- usage_read_workbench_sessions(base_path, window)
+  connect <- usage_read_connect_hits(base_path, dates)
+  workbench <- usage_read_workbench_sessions(base_path, dates)
 
   tables <- list(
     active_users = dplyr::bind_rows(
@@ -376,7 +399,7 @@ chronicle_usage_data <- function(
       workbench$active_users
     ),
     content_hits = connect$content_hits,
-    content_deployments = usage_read_connect_deployments(base_path, window),
+    content_deployments = usage_read_connect_deployments(base_path, dates),
     sessions = workbench$sessions,
     servers = dplyr::bind_rows(
       usage_read_heartbeats("connect", base_path, window, today),

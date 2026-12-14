@@ -220,7 +220,7 @@ usage_read_heartbeats <- function(product, base_path, window, today) {
   }
 
   ds <- ds |>
-    usage_with_defaults(list(product_id = "")) |>
+    usage_optional_strings("product_id") |>
     dplyr::filter(
       .data$date >= !!(window[1] - 1),
       .data$date <= !!as.Date(today)
@@ -238,10 +238,7 @@ usage_read_heartbeats <- function(product, base_path, window, today) {
       dplyr::filter(.data$date >= !!(from - 1), .data$date <= !!to) |>
       dplyr::select("timestamp", "host_name", "product_id") |>
       dplyr::collect() |>
-      dplyr::mutate(
-        # as.character() keeps the type when the chunk has no rows
-        product_id = as.character(usage_label_product(.data$product_id))
-      )
+      dplyr::mutate(product_id = usage_label_product(.data$product_id))
     usage_server_counts(beats, from, to, bounds)
   })
   counts <- dplyr::bind_rows(empty[0, setdiff(names(empty), "product")], counts)

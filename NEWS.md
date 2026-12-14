@@ -2,6 +2,7 @@
 
 * Extended the `usage` report to include the servers running each day (a min-to-max band and a median per product ID), counted from Chronicle's heartbeats. Each product's servers card only appears when there is heartbeat data for it. This daily server count is included in the downloadable JSON file as well.
 * `chronicle_usage_data()` now returns a `servers` table alongside the monthly summaries.
+* `chronicle_usage_data()` now defaults to the current UTC date. Monthly totals exclude activity after the reporting date, even within the same month. Older Parquet files no longer hide product IDs and content types recorded in newer files.
 * For an empty metric directory, `chronicle_data()` now returns `NULL` with a message and `chronicle_raw_data()` returns an Arrow dataset with zero files. The Usage Report skips these inputs and keeps counts from other products.
 * `chronicle_data()` now reports local permission errors that could previously make a dataset look missing. This also prevents the Usage Report from silently omitting a product.
 * `chronicle_sample_data()` now includes Connect and Workbench heartbeats (with an outage, a brief extra server and a churn day) for the servers chart.
