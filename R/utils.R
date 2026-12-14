@@ -255,20 +255,31 @@ chronicle_data <- function(
   }
 
   source <- chronicle_fs(path)
-  entries <- if (is.character(source)) {
-    arrow::LocalFileSystem$create()$ls(path.expand(source))
-  } else {
-    source$ls()
-  }
-
-  # Arrow can validate the date partition name as soon as any entries exist.
-  dataset <- arrow::open_dataset(
-    source,
-    hive_style = length(entries) > 0L,
-    partitioning = arrow::schema(date = arrow::date32()),
-    format = "parquet"
+  dataset <- tryCatch(
+    arrow::open_dataset(
+      source,
+      hive_style = TRUE,
+      partitioning = arrow::schema(date = arrow::date32()),
+      format = "parquet"
+    ),
+    error = function(err) {
+      # Arrow can't validate the partition name in an empty directory.
+      # Preserve the original error unless we can confirm it's empty.
+      entries <- tryCatch(
+        if (is.character(source)) {
+          arrow::LocalFileSystem$create()$ls(path.expand(source))
+        } else {
+          source$ls()
+        },
+        error = function(...) stop(err)
+      )
+      if (length(entries)) {
+        stop(err)
+      }
+      NULL
+    }
   )
-  if (!length(dataset$files)) {
+  if (is.null(dataset) || !length(dataset$files)) {
     message("No Parquet files found for Chronicle dataset '", metric, "'.")
     return(NULL)
   }
