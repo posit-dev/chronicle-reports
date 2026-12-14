@@ -255,10 +255,18 @@ chronicle_data <- function(
     return(NULL)
   }
 
+  source <- chronicle_fs(path)
+  entries <- if (is.character(source)) {
+    arrow::LocalFileSystem$create()$ls(path.expand(source))
+  } else {
+    source$ls()
+  }
+
+  # Arrow can validate the date partition name as soon as any entries exist.
   arrow::open_dataset(
-    chronicle_fs(path),
-    # A new metric directory may have no date partitions to discover yet.
-    partitioning = arrow::hive_partition(date = arrow::date32()),
+    source,
+    hive_style = length(entries) > 0L,
+    partitioning = arrow::schema(date = arrow::date32()),
     format = "parquet"
   )
 }
