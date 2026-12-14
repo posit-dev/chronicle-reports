@@ -24,7 +24,9 @@ chronicle_raw_data(
 \item{schema}{Optional Arrow schema for the dataset}
 }
 \value{
-Arrow dataset object
+An Arrow dataset. With the default \code{ymd = NULL}, the dataset has
+zero files if the metric directory is empty. The function raises an
+error if the directory is missing or unreadable.
 }
 \description{
 Loads raw Chronicle metric data. \strong{Most users should use \code{\link[=chronicle_data]{chronicle_data()}}

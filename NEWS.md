@@ -2,7 +2,8 @@
 
 * Extended the `usage` report to include the servers running each day (a min-to-max band and a median per product ID), counted from Chronicle's heartbeats. Each product's servers card only appears when there is heartbeat data for it. This daily server count is included in the downloadable JSON file as well.
 * `chronicle_usage_data()` now returns a `servers` table alongside the monthly summaries.
-* `chronicle_data()` now returns `NULL` with a message when a curated dataset contains no Parquet files. The Usage Report skips empty datasets and stops on local permission errors that could previously leave a product out of the totals.
+* For an empty metric directory, `chronicle_data()` now returns `NULL` with a message and `chronicle_raw_data()` returns an Arrow dataset with zero files. The Usage Report skips these inputs and keeps counts from other products.
+* `chronicle_data()` now reports local permission errors that could previously make a dataset look missing. This also prevents the Usage Report from silently omitting a product.
 * `chronicle_sample_data()` now includes Connect and Workbench heartbeats (with an outage, a brief extra server and a churn day) for the servers chart.
 * The `usage` report now follows the Posit brand: Open Sans and Source Code Pro (shipped with the app, so nothing is fetched from the web), the Posit logo, brand colors for text, cards, controls and chart series, and a focus ring that meets WCAG AA.
 
