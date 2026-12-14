@@ -201,10 +201,10 @@ usage_open_dataset <- function(metric, base_path, raw = FALSE) {
     dataset <- chronicle_data(metric, base_path)
   }
 
-  # Retention can leave the partition directories in place after deleting
-  # their last file. Use Arrow's discovered files so read errors propagate.
+  # Directories can be empty before the first write or after retention.
+  # Use Arrow's discovered files so read errors propagate.
   if (!is.null(dataset) && length(dataset$files) == 0L) {
-    message("No Parquet files remain for Chronicle dataset '", metric, "'.")
+    message("No Parquet files found for Chronicle dataset '", metric, "'.")
     return(NULL)
   }
   dataset

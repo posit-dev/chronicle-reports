@@ -257,8 +257,8 @@ chronicle_data <- function(
 
   arrow::open_dataset(
     chronicle_fs(path),
-    hive_style = TRUE,
-    partitioning = arrow::schema(date = arrow::date32()),
+    # A new metric directory may have no date partitions to discover yet.
+    partitioning = arrow::hive_partition(date = arrow::date32()),
     format = "parquet"
   )
 }
