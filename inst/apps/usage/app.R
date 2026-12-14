@@ -349,14 +349,16 @@ usage_servers_chart <- function(
   dates <- as.Date(x_range)
   xaxis <- list(title = "", type = "date", fixedrange = TRUE)
   if (length(dates) == 2L && !anyNA(dates)) {
-    xaxis$range <- as.character(dates)
-    if (dates[2] == dates[1] + 1) {
+    # With identical bounds Plotly zooms in to milliseconds around midnight.
+    if (dates[1] == dates[2]) {
+      dates[2] <- dates[1] + 1
       xaxis$tickvals <- as.character(dates[1])
     }
+    xaxis$range <- as.character(dates)
   }
   product_ids <- sort(unique(series$product_id))
   band_color <- grDevices::adjustcolor(BRAND_COLORS$BLUE, alpha.f = 0.2)
-  band_edge <- list(color = BRAND_COLORS$GRAY_BODY, width = 1.5)
+  band_edge <- list(color = "transparent", width = 0)
 
   panels <- lapply(seq_along(product_ids), function(i) {
     panel <- series[series$product_id == product_ids[i], ]
@@ -388,7 +390,7 @@ usage_servers_chart <- function(
         yend = ~servers_max,
         name = "Min to max",
         showlegend = i == 1,
-        line = list(color = band_edge$color, width = 3)
+        line = list(color = BRAND_COLORS$GRAY_BODY, width = 3)
       )
     } else {
       plot <- plot |>
@@ -686,8 +688,7 @@ server <- function(input, output, session) {
         paste0(product, "_servers"),
         function() usage_servers_series(tables()$servers, product),
         function(series) {
-          # Extend the axis to midnight so the full preceding day is visible.
-          usage_servers_chart(series, x_range = c(months()[1], today()))
+          usage_servers_chart(series, x_range = c(months()[1], today() - 1))
         },
         stacked = TRUE,
         has_data = function(series) nrow(series) > 0
