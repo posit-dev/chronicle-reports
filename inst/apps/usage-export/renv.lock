@@ -579,8 +579,8 @@
       "RemoteHost": "api.github.com",
       "RemoteRepo": "chronicle-reports",
       "RemoteUsername": "posit-dev",
-      "RemoteRef": "b31413ce13b2f16bfbe43895db0d8a64cb2ed51f",
-      "RemoteSha": "b31413ce13b2f16bfbe43895db0d8a64cb2ed51f",
+      "RemoteRef": "a7bd9703f2b2d0343780834a0d615833392bbe2d",
+      "RemoteSha": "a7bd9703f2b2d0343780834a0d615833392bbe2d",
       "NeedsCompilation": "no",
       "Author": "Mark Tucker [aut, cre], Matt Urbina [aut], Tim Margheim [aut], Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
       "Maintainer": "Mark Tucker <mark.tucker@posit.co>"

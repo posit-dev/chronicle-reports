@@ -477,12 +477,12 @@
         "RemoteHost": "api.github.com",
         "RemoteRepo": "chronicle-reports",
         "RemoteUsername": "posit-dev",
-        "RemoteRef": "b31413ce13b2f16bfbe43895db0d8a64cb2ed51f",
-        "RemoteSha": "b31413ce13b2f16bfbe43895db0d8a64cb2ed51f",
+        "RemoteRef": "a7bd9703f2b2d0343780834a0d615833392bbe2d",
+        "RemoteSha": "a7bd9703f2b2d0343780834a0d615833392bbe2d",
         "GithubRepo": "chronicle-reports",
         "GithubUsername": "posit-dev",
-        "GithubRef": "b31413ce13b2f16bfbe43895db0d8a64cb2ed51f",
-        "GithubSHA1": "b31413ce13b2f16bfbe43895db0d8a64cb2ed51f",
+        "GithubRef": "a7bd9703f2b2d0343780834a0d615833392bbe2d",
+        "GithubSHA1": "a7bd9703f2b2d0343780834a0d615833392bbe2d",
         "NeedsCompilation": "no",
         "Packaged": "2026-12-12 01:26:43 UTC; root",
         "Author": "Mark Tucker [aut, cre],\n  Matt Urbina [aut],\n  Tim Margheim [aut],\n  Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
@@ -2487,7 +2487,7 @@
   },
   "files": {
     "renv.lock": {
-      "checksum": "ce41ff9058859a987e94e4cdb7263c38"
+      "checksum": "8b4baf02306f8eea3a862e5fb1bd0575"
     },
     "usage-export.Rmd": {
       "checksum": "302ed06de757c47c017fefec7072a5b7"

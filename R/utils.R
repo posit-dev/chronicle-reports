@@ -209,11 +209,10 @@ chronicle_raw_data <- function(
 #' @param metric Name of the curated metric to retrieve (e.g., "connect/user_totals")
 #' @param base_path Base path to Chronicle data directory
 #'
-#' @return Arrow dataset object, or `NULL` (with a message) when the curated
-#'   dataset directory does not exist yet -- for example on a new install
-#'   where the Chronicle Agent has not completed its first
-#'   collection and curation cycle, or when data for that product is not
-#'   being collected.
+#' @return An Arrow dataset, or `NULL` with a message if the curated dataset
+#'   directory is missing or contains no Parquet files. This can happen
+#'   before Chronicle writes the first file or after retention removes the
+#'   last one. Permission and read errors propagate to the caller.
 #' @export
 #'
 #' @examples
@@ -263,12 +262,17 @@ chronicle_data <- function(
   }
 
   # Arrow can validate the date partition name as soon as any entries exist.
-  arrow::open_dataset(
+  dataset <- arrow::open_dataset(
     source,
     hive_style = length(entries) > 0L,
     partitioning = arrow::schema(date = arrow::date32()),
     format = "parquet"
   )
+  if (!length(dataset$files)) {
+    message("No Parquet files found for Chronicle dataset '", metric, "'.")
+    return(NULL)
+  }
+  dataset
 }
 
 
