@@ -16,9 +16,10 @@ chronicle_data(
 }
 \value{
 An Arrow dataset, or \code{NULL} with a message if the curated dataset
-directory is missing or contains no Parquet files. This can happen
-before Chronicle writes the first file or after retention removes the
-last one. Permission and read errors propagate to the caller.
+directory is missing, empty, or contains only empty \code{date=YYYY-MM-DD}
+partitions. This can happen before the first collection or after
+retention removes the last file. Permission errors, invalid partition
+names and Parquet read errors propagate to the caller.
 }
 \description{
 Loads curated Chronicle metric data. This is the
