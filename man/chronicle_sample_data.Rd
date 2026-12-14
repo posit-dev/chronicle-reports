@@ -12,8 +12,8 @@ chronicle_sample_data(refresh = FALSE, base_path = NULL)
 generating new sample data.}
 
 \item{base_path}{Path to the sample directory. The default (\code{NULL}) uses
-a temporary directory that R removes when the session ends. A custom
-directory persists across sessions.
+a temporary directory that R removes when the session ends. To keep
+a sample across sessions, choose a directory outside \code{tempdir()}.
 
 If you supply a path and leave \code{refresh = FALSE} (the default), the
 function checks the directory before writing any files.
@@ -70,7 +70,7 @@ using the products one after another, so activity grows over the period.
 # Get path to sample data (default temp directory)
 sample_path <- chronicle_sample_data()
 
-# Reuse cached sample data (fast)
+# Reuse the sample in this session's temporary directory
 sample_path <- chronicle_sample_data()
 
 # Force refresh of sample data
@@ -90,7 +90,6 @@ chronicle_list_data(sample_path)
 data <- chronicle_data("connect/user_totals", sample_path)
 dplyr::collect(data)
 
-# Clean up (default temp dir cleaned automatically at session end)
-# For custom directories, manual cleanup is needed
+# Remove the example directory we created above
 unlink(custom_dir, recursive = TRUE)
 }

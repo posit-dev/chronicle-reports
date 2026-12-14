@@ -77,8 +77,8 @@ SAMPLE_APP_MODES <- list(
 #'   **deletes the entire directory, including any unrelated files**, before
 #'   generating new sample data.
 #' @param base_path Path to the sample directory. The default (`NULL`) uses
-#'   a temporary directory that R removes when the session ends. A custom
-#'   directory persists across sessions.
+#'   a temporary directory that R removes when the session ends. To keep
+#'   a sample across sessions, choose a directory outside `tempdir()`.
 #'
 #'   If you supply a path and leave `refresh = FALSE` (the default), the
 #'   function checks the directory before writing any files.
@@ -98,7 +98,7 @@ SAMPLE_APP_MODES <- list(
 #' # Get path to sample data (default temp directory)
 #' sample_path <- chronicle_sample_data()
 #'
-#' # Reuse cached sample data (fast)
+#' # Reuse the sample in this session's temporary directory
 #' sample_path <- chronicle_sample_data()
 #'
 #' # Force refresh of sample data
@@ -118,8 +118,7 @@ SAMPLE_APP_MODES <- list(
 #' data <- chronicle_data("connect/user_totals", sample_path)
 #' dplyr::collect(data)
 #'
-#' # Clean up (default temp dir cleaned automatically at session end)
-#' # For custom directories, manual cleanup is needed
+#' # Remove the example directory we created above
 #' unlink(custom_dir, recursive = TRUE)
 chronicle_sample_data <- function(refresh = FALSE, base_path = NULL) {
   sample_dir <- if (is.null(base_path)) {
