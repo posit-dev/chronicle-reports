@@ -12,7 +12,8 @@ USAGE_EXPORT_SCHEMA_VERSION <- 1L
 #' The file has everything needed to rebuild the usage report. Read it back
 #' with [chronicle_usage_from_json()].
 #'
-#' @param tables The list returned by [chronicle_usage_data()].
+#' @param tables The list returned by [chronicle_usage_data()]. If it lacks
+#'   an `"as_of"` attribute, the export uses the current UTC date.
 #' @param path File to write.
 #'
 #' @return `path`, invisibly.

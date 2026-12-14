@@ -204,7 +204,7 @@ usage_open_raw <- function(metric, base_path) {
   dataset
 }
 
-#' Connect deployments from raw publish events, typed by the latest snapshot
+#' Connect deployments by the latest content snapshot in the reporting window
 #' @noRd
 usage_read_connect_deployments <- function(base_path, dates) {
   empty <- usage_empty_tables()$content_deployments
@@ -340,7 +340,9 @@ usage_read_workbench_sessions <- function(base_path, dates) {
 #' - **Content hits**: hits by authenticated and anonymous visitors. Hits with a
 #'   missing or empty user id are anonymous.
 #' - **Content deployments**: Connect publish events, so redeploying an item
-#'   counts each time. `unique_content` counts each item once.
+#'   counts each time. `unique_content` counts each item once. The content
+#'   type comes from the latest snapshot of the item in the reporting
+#'   window, through `today`. If the type is unavailable, it is `"unknown"`.
 #' - **Sessions**: started Workbench sessions by IDE (`session_type`).
 #' - **Servers running**: daily, not monthly. Time is cut into 5-minute UTC
 #'   windows and a host is running in a window if it sent a heartbeat in that
@@ -355,7 +357,9 @@ usage_read_workbench_sessions <- function(base_path, dates) {
 #' @param base_path Base path to Chronicle data directory
 #' @param months Number of calendar months to include, ending with the month
 #'   that contains `today`. The current month is therefore usually partial.
-#' @param today The date the window ends on. Defaults to the current UTC date.
+#' @param today Reporting date. Defaults to the current UTC date. Monthly
+#'   totals include activity through `today`. Daily server counts end no
+#'   later than the previous UTC day.
 #'
 #' @return A list of five tibbles: `active_users` (`month`, `product`,
 #'   `product_id`, `users`), `content_hits` (`month`, `product_id`, `app_mode`,
@@ -364,9 +368,11 @@ usage_read_workbench_sessions <- function(base_path, dates) {
 #'   `product_id`, `session_type`, `sessions`) and `servers` (`date`, `product`,
 #'   `product_id`, `servers_min`, `servers_max`, `servers_median`).
 #'   `month` is the first day of the month and `date` a day.
-#'   The reporting window is stored in the `"window"` attribute and the date it
-#'   was built for in the `"as_of"` attribute.
-#'   A dataset that is not available yields an empty table.
+#'   The `"window"` attribute holds the first day of the first and last
+#'   months. The `"as_of"` attribute holds the reporting date (`today`).
+#'   Missing or empty datasets contribute no rows. For example, if Workbench
+#'   has no heartbeats yet, `servers` can still contain Connect counts.
+#'   Permission and read errors stop the report.
 #' @keywords internal
 #' @export
 #'

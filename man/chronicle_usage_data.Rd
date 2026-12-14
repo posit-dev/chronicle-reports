@@ -16,7 +16,9 @@ chronicle_usage_data(
 \item{months}{Number of calendar months to include, ending with the month
 that contains \code{today}. The current month is therefore usually partial.}
 
-\item{today}{The date the window ends on. Defaults to the current UTC date.}
+\item{today}{Reporting date. Defaults to the current UTC date. Monthly
+totals include activity through \code{today}. Daily server counts end no
+later than the previous UTC day.}
 }
 \value{
 A list of five tibbles: \code{active_users} (\code{month}, \code{product},
@@ -26,9 +28,11 @@ A list of five tibbles: \code{active_users} (\code{month}, \code{product},
 \code{product_id}, \code{session_type}, \code{sessions}) and \code{servers} (\code{date}, \code{product},
 \code{product_id}, \code{servers_min}, \code{servers_max}, \code{servers_median}).
 \code{month} is the first day of the month and \code{date} a day.
-The reporting window is stored in the \code{"window"} attribute and the date it
-was built for in the \code{"as_of"} attribute.
-A dataset that is not available yields an empty table.
+The \code{"window"} attribute holds the first day of the first and last
+months. The \code{"as_of"} attribute holds the reporting date (\code{today}).
+Missing or empty datasets contribute no rows. For example, if Workbench
+has no heartbeats yet, \code{servers} can still contain Connect counts.
+Permission and read errors stop the report.
 }
 \description{
 Builds the monthly usage counts behind the usage report from Chronicle
@@ -51,7 +55,9 @@ content hit, or at least one started Workbench session.
 \item \strong{Content hits}: hits by authenticated and anonymous visitors. Hits with a
 missing or empty user id are anonymous.
 \item \strong{Content deployments}: Connect publish events, so redeploying an item
-counts each time. \code{unique_content} counts each item once.
+counts each time. \code{unique_content} counts each item once. The content
+type comes from the latest snapshot of the item in the reporting
+window, through \code{today}. If the type is unavailable, it is \code{"unknown"}.
 \item \strong{Sessions}: started Workbench sessions by IDE (\code{session_type}).
 \item \strong{Servers running}: daily, not monthly. Time is cut into 5-minute UTC
 windows and a host is running in a window if it sent a heartbeat in that

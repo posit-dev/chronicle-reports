@@ -7,7 +7,8 @@
 chronicle_usage_to_json(tables, path)
 }
 \arguments{
-\item{tables}{The list returned by \code{\link[=chronicle_usage_data]{chronicle_usage_data()}}.}
+\item{tables}{The list returned by \code{\link[=chronicle_usage_data]{chronicle_usage_data()}}. If it lacks
+an \code{"as_of"} attribute, the export uses the current UTC date.}
 
 \item{path}{File to write.}
 }
