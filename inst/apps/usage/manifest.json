@@ -1,4 +1,8 @@
 {
+  "extension": {
+    "name": "usage",
+    "version": "0.0.0"
+  },
   "version": 1,
   "locale": "en_US",
   "platform": "4.5.3",
