@@ -466,16 +466,16 @@
         "RemoteRepo": "chronicle-reports",
         "RemoteUsername": "posit-dev",
         "RemoteRef": "dev",
-        "RemoteSha": "2a0a54256b3e458db9dced7e002c5b0dc42db798",
+        "RemoteSha": "e3404e6a276ab885cfe13a2ec6c8f9c200cc7bc5",
         "GithubRepo": "chronicle-reports",
         "GithubUsername": "posit-dev",
         "GithubRef": "dev",
-        "GithubSHA1": "2a0a54256b3e458db9dced7e002c5b0dc42db798",
+        "GithubSHA1": "e3404e6a276ab885cfe13a2ec6c8f9c200cc7bc5",
         "NeedsCompilation": "no",
-        "Packaged": "2026-12-14 19:53:35 UTC; root",
+        "Packaged": "2026-12-14 21:06:46 UTC; root",
         "Author": "Mark Tucker [aut, cre],\n  Matt Urbina [aut],\n  Tim Margheim [aut],\n  Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
         "Maintainer": "Mark Tucker <mark.tucker@posit.co>",
-        "Built": "R 4.5.3; ; 2026-12-14 19:53:35 UTC; unix"
+        "Built": "R 4.5.3; ; 2026-12-14 21:06:46 UTC; unix"
       }
     },
     "cli": {
@@ -2074,10 +2074,10 @@
         "GithubRef": "HEAD",
         "GithubSHA1": "ba879d3141aa723b57bde64e81f5c1ee4e4e6726",
         "NeedsCompilation": "yes",
-        "Packaged": "2026-12-14 19:52:45 UTC; root",
+        "Packaged": "2026-12-14 21:06:07 UTC; root",
         "Author": "Kirill Müller [aut, cre] (ORCID:\n    <https://orcid.org/0000-0002-1416-3412>),\n  Hadley Wickham [aut],\n  Romain Francois [ctb],\n  Jennifer Bryan [ctb],\n  Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
         "Maintainer": "Kirill Müller <kirill@cynkra.com>",
-        "Built": "R 4.5.3; x86_64-pc-linux-gnu; 2026-12-14 19:52:45 UTC; unix"
+        "Built": "R 4.5.3; x86_64-pc-linux-gnu; 2026-12-14 21:06:07 UTC; unix"
       }
     },
     "tidyr": {
@@ -2478,7 +2478,7 @@
       "checksum": "9e976f7c68808117b46d47b5e52111ea"
     },
     "renv.lock": {
-      "checksum": "0e8e6f080fa1a0223a51b5ac398856d7"
+      "checksum": "82596bef466718a4a9718d2beb6036af"
     },
     "www/fonts/OpenSans.ttf": {
       "checksum": "97ccbcb8af5e377bc805698838e381fe"
