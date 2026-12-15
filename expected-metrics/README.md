@@ -1,4 +1,4 @@
-# Chronicle expected metrics
+# Chronicle Configuration Analyzer
 
 A static page that answers: given the products we run, how Chronicle is deployed and how each product is configured,
 what data will Chronicle collect, and where does it land? It reads no running instance. It is not part of the
@@ -66,10 +66,6 @@ Two things in `chronicleModel.js` are not extracted, and need updating when the 
 python3 expected-metrics/bundle.py
 ```
 
-This writes `expected-metrics/dist/expected-metrics.tar.gz` and the same files unpacked in
-`expected-metrics/dist/bundle/`, with a `manifest.json` for static content. Nothing is deployed. To deploy the
-unpacked folder:
-
-```sh
-rsconnect deploy manifest expected-metrics/dist/bundle/manifest.json --server <connect-url> --api-key <key>
-```
+This writes `chronicle-configuration-analyzer.zip` and `chronicle-configuration-analyzer.tar.gz` in
+`expected-metrics/dist/`, and the same files unpacked in `expected-metrics/dist/bundle/`. `index.html` is at the top
+level of each. Nothing is deployed, and there is no `manifest.json`: Connect generates one when you upload the bundle.
