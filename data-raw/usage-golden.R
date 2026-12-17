@@ -326,28 +326,36 @@ add_case("servers_no_product_column", "2026-11-06", function(dir) {
 })
 
 add_case("servers_before_window", "2026-11-06", function(dir) {
-  # The window starts on 2025-12-01. The day before it is read so its last
-  # window covers 12-01 00:00: p1's 23:55 heartbeat gives one window on 12-01,
-  # p2's midday one gives none. p3's heartbeat two days before is not read.
-  # p4 runs through 12-01.
+  # The window starts on 2025-12-01 and heartbeats are read from the day
+  # before it (2025-11-30), not earlier.
+  # - p1's 11-30 23:55 heartbeat covers the 12-01 00:00 window, so p1 has one
+  #   row on 12-01. Reading from 12-01 would drop it.
+  # - p2's 11-30 12:00 heartbeat reaches no window in the report, so no rows.
+  # - p3's 11-29 heartbeat is not read, so p3 starts on 12-03. Reading from
+  #   11-29 would start it there and give 0 rows on 12-01 and 12-02.
+  # - p4 runs all of 12-01 and its last window is 12-02 00:00.
   hb <- rbind(
     beats_at("h1", "2025-11-30 23:55:00", "p1"),
     beats_at("h2", "2025-11-30 12:00:00", "p2"),
     beats_at("h3", "2025-11-29 23:55:00", "p3"),
+    beats("h3", "2025-12-03 00:00:00", "2025-12-03 23:55:00", "p3"),
     beats("h4", "2025-12-01 00:00:00", "2025-12-01 23:55:00", "p4")
   )
   write_usage_heartbeats(hb, dir, "connect/heartbeats")
 })
 
 add_case("servers_after_today", "2026-11-06", function(dir) {
-  # Days run through 11-05. p1 stops at 20:00 on 11-04; its heartbeat on
-  # `today` shows the data reaches 11-05, which reads as 0. Heartbeats after
-  # `today` are not read, so p2 has no rows.
+  # Days run through 11-05, and heartbeats are read through `today` (11-06),
+  # not later. p1 and p2 both stop at 20:00 on 11-04.
+  # - p1's heartbeat on `today` is read, so p1 runs to the end of 11-05 and
+  #   reads 0 after 20:05 on 11-04 and all of 11-05.
+  # - p2's next heartbeat, on 11-07, is not read, so p2 ends at 20:05 on 11-04
+  #   and has no row on 11-05. Reading it would give the same zeros as p1.
   hb <- rbind(
     beats("h1", "2026-11-04 00:00:00", "2026-11-04 20:00:00", "p1"),
     beats_at("h1", "2026-11-06 12:00:00", "p1"),
-    beats("h1", "2026-11-07 00:00:00", "2026-11-07 23:55:00", "p1"),
-    beats("h2", "2026-11-07 00:00:00", "2026-11-08 23:55:00", "p2")
+    beats("h2", "2026-11-04 00:00:00", "2026-11-04 20:00:00", "p2"),
+    beats_at("h2", "2026-11-07 12:00:00", "p2")
   )
   write_usage_heartbeats(hb, dir, "connect/heartbeats")
 })

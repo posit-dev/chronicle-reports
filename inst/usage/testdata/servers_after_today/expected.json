@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-17T18:44:58Z",
+  "generated_at": "2026-12-17T19:07:48Z",
   "as_of": "2026-11-06",
   "first_month": "2025-12",
   "last_month": "2026-11",
@@ -15,6 +15,14 @@
         "product": "connect",
         "product_id": "p1",
         "servers_min": 0,
+        "servers_max": 1,
+        "servers_median": 1
+      },
+      {
+        "date": "2026-11-04",
+        "product": "connect",
+        "product_id": "p2",
+        "servers_min": 1,
         "servers_max": 1,
         "servers_median": 1
       },
