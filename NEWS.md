@@ -1,5 +1,9 @@
 # chronicle.reports (development version)
 
+* Extended the `usage` report to include the servers running each day (a min-to-max band and a median per product ID), counted from Chronicle's heartbeats. Each product's servers card only appears when there is heartbeat data for it. This daily server count is included in the downloadable JSON file as well.
+* `chronicle_usage_data()` now returns a `servers` table alongside the monthly summaries.
+* `chronicle_sample_data()` now includes Connect and Workbench heartbeats (with an outage, a brief extra server and a churn day) for the servers chart.
+* The `usage` report now follows the Posit brand: Open Sans and Source Code Pro (shipped with the app, so nothing is fetched from the web), the Posit logo, brand colors for text, cards, controls and chart series, and a focus ring that meets WCAG AA.
 * `chronicle_usage_data()` now computes the usage report's monthly tables with shared DuckDB SQL in `inst/usage/sql`, so other programs can compute the same numbers from the same Chronicle data. The results are the same as before, except that a content deployment whose `product_id` is missing now matches a content snapshot whose `product_id` is empty, and the reverse, so it gets that snapshot's content type. Both were already shown as "(unspecified)". chronicle.reports now imports `DBI` and `duckdb`.
 * The usage JSON export now includes a `generator` field with the name and version of the package that wrote it.
 * Fixed the usage report when older Chronicle data files lack `product_id` or `app_mode` and newer ones have them, as after upgrading Chronicle. The report read every file with the oldest file's columns, so it labelled all content hits and sessions "(unspecified)" and all content types "unknown". Rows from newer files now keep their `product_id` and `app_mode`.

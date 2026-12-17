@@ -23,7 +23,7 @@ Imports:
     charlatan,
     connectapi,
     DBI,
-    dplyr,
+    dplyr (>= 1.1.0),
     DT,
     duckdb (>= 2.0.1),
     ggplot2,

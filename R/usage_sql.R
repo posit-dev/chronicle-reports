@@ -191,10 +191,11 @@ usage_run_sql <- function(con, table) {
   DBI::dbGetQuery(con, sql)
 }
 
-#' Compute the four usage tables with DuckDB
+#' Compute the usage tables that have shared SQL with DuckDB
 #'
 #' @param window Length-2 Date vector from `usage_window()`
-#' @return Named list of tibbles with the columns of `usage_empty_tables()`
+#' @return Named list of tibbles, one per table in the manifest, with the
+#'   columns of `usage_empty_tables()`
 #' @noRd
 usage_query_tables <- function(base_path, window) {
   con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
@@ -221,7 +222,8 @@ usage_query_tables <- function(base_path, window) {
   )
 
   empty <- usage_empty_tables()
-  tables <- lapply(stats::setNames(nm = names(empty)), function(table) {
+  table_names <- unlist(manifest$tables)
+  tables <- lapply(stats::setNames(nm = table_names), function(table) {
     result <- usage_run_sql(con, table)
     template <- empty[[table]]
     for (col in names(template)) {

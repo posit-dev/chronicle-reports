@@ -26,6 +26,7 @@ repos:
         exclude: >
           (?x)^(
           .*\.[rR]|
+          .*\.css|
           .*\.feather|
           .*\.jpeg|
           .*\.pdf|
@@ -36,6 +37,7 @@ repos:
           .*\.Rds|
           .*\.Rproj|
           .*\.sh|
+          .*\.ttf|
           (.*/|)\.gitignore|
           (.*/|)\.gitlab-ci\.yml|
           (.*/|)\.lintr|
@@ -54,6 +56,7 @@ repos:
           (.*/|)renv/settings\.dcf|
           (.*/|)renv\.lock|
           (.*/|)WORDLIST|
+          \.claude/.*|
           \.github/workflows/.*|
           data/.*|
           )$
