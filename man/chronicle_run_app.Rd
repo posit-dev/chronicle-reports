@@ -12,11 +12,9 @@ chronicle_run_app(
 \arguments{
 \item{app_name}{Name of the app to run. Available apps:
 \itemize{
-\item \code{"connect_users"} - Connect Users Dashboard (legacy, raw data)
-\item \code{"workbench_users"} - Workbench Users Dashboard (legacy, raw data)
-\item \code{"connect_user_totals"} - Connect Users Dashboard (curated data)
 \item \code{"connect"} - Comprehensive Connect Dashboard
 \item \code{"workbench"} - Comprehensive Workbench Dashboard
+\item \code{"usage"} - Monthly usage report by product ID
 }
 Use \code{\link[=chronicle_list_apps]{chronicle_list_apps()}} to see all available apps.}
 
@@ -43,12 +41,12 @@ if (interactive()) {
   chronicle_list_apps()
 
   # Run an app with default data path
-  chronicle_run_app("connect_users")
+  chronicle_run_app("connect")
 
   # Run an app with custom filesystem path
-  chronicle_run_app("connect_users", "/path/to/chronicle/data")
+  chronicle_run_app("connect", "/path/to/chronicle/data")
 
   # Run an app with S3 path
-  chronicle_run_app("connect_users", "s3://chronicle-bucket/data")
+  chronicle_run_app("connect", "s3://chronicle-bucket/data")
 }
 }

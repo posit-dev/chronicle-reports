@@ -43,3 +43,13 @@ jobs:
     if: github.event_name == 'push'
     uses: ./.github/workflows/extensions.yml
     secrets: inherit
+
+# Once everything else has finished on main, open a PR merging main back into dev.
+# `needs` is only there for ordering (the manifest and gallery commits should be
+# on main first). `!cancelled()` keeps this running when one of those jobs fails:
+# a failed job otherwise skips this one, and main still has commits dev lacks.
+  back-merge:
+    needs: [check-r-code, manifests, extensions]
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref_name == 'main' }}
+    uses: ./.github/workflows/back-merge.yml
+    secrets: inherit

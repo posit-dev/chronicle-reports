@@ -12,6 +12,7 @@ cph
 cre
 curation
 deduplicate
+deduplicates
 dev
 devtools
 dplyr
@@ -27,6 +28,7 @@ github
 GUID
 https
 impactful
+jsonlite
 lgl
 lifecycle
 lintr
@@ -65,5 +67,6 @@ UI
 urbina
 Urbina
 wc
+WCAG
 withr
 workspaces

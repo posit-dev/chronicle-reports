@@ -2,7 +2,7 @@
 # R specific hooks: https://github.com/lorenzwalthert/precommit
 repos:
 -   repo: https://github.com/lorenzwalthert/precommit
-    rev: v0.4.3.9015
+    rev: v0.4.3.9034
     hooks:
     -   id: roxygenize
         additional_dependencies:
@@ -26,6 +26,7 @@ repos:
         exclude: >
           (?x)^(
           .*\.[rR]|
+          .*\.css|
           .*\.feather|
           .*\.jpeg|
           .*\.pdf|
@@ -36,6 +37,7 @@ repos:
           .*\.Rds|
           .*\.Rproj|
           .*\.sh|
+          .*\.ttf|
           (.*/|)\.gitignore|
           (.*/|)\.gitlab-ci\.yml|
           (.*/|)\.lintr|
@@ -54,6 +56,7 @@ repos:
           (.*/|)renv/settings\.dcf|
           (.*/|)renv\.lock|
           (.*/|)WORDLIST|
+          \.claude/.*|
           \.github/workflows/.*|
           data/.*|
           )$

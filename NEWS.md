@@ -1,4 +1,25 @@
-# chronicle.reports
+# chronicle.reports (development version)
+
+* Extended the `usage` report to include the servers running each day (a min-to-max band and a median per product ID), counted from Chronicle's heartbeats. Each product's servers card only appears when there is heartbeat data for it. This daily server count is included in the downloadable JSON file as well.
+* `chronicle_usage_data()` now returns a `servers` table alongside the monthly summaries.
+* `chronicle_sample_data()` now includes Connect and Workbench heartbeats (with an outage, a brief extra server and a churn day) for the servers chart.
+* The `usage` report now follows the Posit brand: Open Sans and Source Code Pro (shipped with the app, so nothing is fetched from the web), the Posit logo, brand colors for text, cards, controls and chart series, and a focus ring that meets WCAG AA.
+
+# chronicle.reports 1.2.0
+
+* Added the `usage` report, which shows monthly active users, content hits, content deployments and sessions started for the last 12 months, with every product ID as its own series. A download button exports the monthly counts as a small JSON file with no user or content details. `chronicle_usage_data()`, `chronicle_usage_to_json()` and `chronicle_usage_from_json()` build the report's data and read and write that file.
+* `chronicle_sample_data()` now covers about six months, up from 30 days, and includes what the usage report needs: a `product_id` on every dataset (Connect moves between two product IDs part way through, as when a license is renewed), a content type (`app_mode`) on content hits, and raw Connect publish events and content snapshots for deployments. Sample content types now use Connect's `app_mode` values, such as `rmd-static` and `quarto-static`. Generating the sample takes a few seconds and about 10 MB.
+
+# chronicle.reports 1.1.0
+
+* chronicle.reports now requires R 4.2.0 or later.
+* Added CSV download buttons to the Workbench Session Overview charts (Sessions Started Over Time and Startup Duration Over Time) and to the User Detail Session Timeline.
+* The Connect and Workbench dashboards now show a notification listing any curated datasets that have no data, along with the path that was checked. `chronicle_data()` now returns `NULL` with a message when a curated dataset does not exist yet.
+* The Connect and Workbench dashboards now declare that they require Posit Chronicle, so the Connect Gallery shows how to enable it when Chronicle is not running.
+* The Connect and Workbench dashboards are now marked as admin-only in the Connect Gallery, which hides them from non-administrators.
+* `chronicle_sample_data()` now also writes raw daily Workbench users data, and its sample Workbench user roles match the values Chronicle records.
+* Fixed the Workbench User List Role filter, which showed no data for any role other than "All". The role choices now come from the data.
+* Fixed user matching in the Connect and Workbench dashboards when more than one user GUID is associated with the same email address.
 
 # chronicle.reports 1.0.0
 

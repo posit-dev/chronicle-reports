@@ -31,7 +31,7 @@ Reports expect Chronicle data at a base path (default: `/var/lib/posit-chronicle
 ```r
 # List available apps
 chronicle_list_apps()
-# Returns: c("connect", "workbench")
+# Returns: c("connect", "usage", "workbench")
 
 # Run an app with local filesystem data
 chronicle_run_app("connect", base_path = "/path/to/chronicle/data")

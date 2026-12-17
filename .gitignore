@@ -10,3 +10,4 @@ R/.posit/
 .claude-notes/
 # roborev snapshots
 /.roborev/
+.claude/launch.json
