@@ -410,6 +410,10 @@ automatically at the start of every conversation. It gives the assistant accurat
    # If you have Chronicle installed you can skip this step and
    # use your Chronicle data directory as the path variable
    sample_path <- chronicle_sample_data()
+
+   # Load a curated metric so the assistant can inspect its columns and types
+   connect_users <- chronicle_data("connect/user_list", sample_path) |>
+     dplyr::collect()
    ```
 
 4. Open Posit Assistant and start asking questions. The assistant works best once data is
@@ -417,7 +421,7 @@ automatically at the start of every conversation. It gives the assistant accurat
 
 ### Example prompts for analyzing data
 
-- "Using `path_to_data`, which licensed Connect users haven't been active in the last 30
+- "Using `sample_path`, which licensed Connect users haven't been active in the last 30
   days? I want to find seats we could reclaim."
 - "Find Connect content with zero hits in the last 30 days — who owns it, and when was it
   last deployed? I'm looking for cleanup candidates."
