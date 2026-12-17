@@ -4,7 +4,7 @@
 # tool, so the SQL depends only on the runner contract in
 # `inst/usage/README.md`: the session time zone is UTC, every dataset in
 # `inst/usage/manifest.json` is a view with exactly the listed columns, and the
-# reporting window is the one-row table `usage_window`.
+# reporting window and as-of date are the one-row table `usage_window`.
 
 #' Directory holding the shared usage SQL, manifest and golden cases
 #' @noRd
@@ -167,11 +167,13 @@ usage_register_dataset <- function(con, dataset, base_path, window) {
   } else {
     raw <- paste0(dataset$view, "__raw")
     duckdb::duckdb_register_arrow(con, raw, ds)
-    # Skip the partitions before the window without opening their files
+    # Skip the partitions before the window without opening their files.
+    # Curated data keeps the day before the window, so the first heartbeat
+    # window of the report has its predecessor.
     filter <- if (dataset$kind == "daily") {
       paste0('"Year" >= ', as.integer(format(window[1], "%Y")))
     } else {
-      paste0('"date" >= DATE ', usage_sql_string(format(window[1])))
+      paste0('"date" >= DATE ', usage_sql_string(format(window[1] - 1)))
     }
     paste(select, "FROM", usage_sql_ident(raw), "WHERE", filter)
   }
@@ -194,10 +196,12 @@ usage_run_sql <- function(con, table) {
 #' Compute the usage tables that have shared SQL with DuckDB
 #'
 #' @param window Length-2 Date vector from `usage_window()`
+#' @param as_of The date the data is taken as of. `servers` runs through the
+#'   day before it, and heartbeats after it are ignored.
 #' @return Named list of tibbles, one per table in the manifest, with the
 #'   columns of `usage_empty_tables()`
 #' @noRd
-usage_query_tables <- function(base_path, window) {
+usage_query_tables <- function(base_path, window, as_of) {
   con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
 
@@ -208,7 +212,7 @@ usage_query_tables <- function(base_path, window) {
   }
   DBI::dbExecute(
     con,
-    "CREATE TABLE usage_window (first_month DATE, last_month DATE)"
+    "CREATE TABLE usage_window (first_month DATE, last_month DATE, as_of DATE)"
   )
   DBI::dbExecute(
     con,
@@ -217,6 +221,8 @@ usage_query_tables <- function(base_path, window) {
       format(window[1]),
       "', DATE '",
       format(window[2]),
+      "', DATE '",
+      format(as.Date(as_of)),
       "')"
     )
   )

@@ -12,7 +12,7 @@ func TestLoadManifest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"active_users", "content_hits", "content_deployments", "sessions"}
+	want := []string{"active_users", "content_hits", "content_deployments", "sessions", "servers"}
 	if len(m.Tables) != len(want) {
 		t.Fatalf("tables = %v, want %v", m.Tables, want)
 	}
@@ -21,8 +21,8 @@ func TestLoadManifest(t *testing.T) {
 			t.Fatalf("tables = %v, want %v", m.Tables, want)
 		}
 	}
-	if len(m.Datasets) != 4 {
-		t.Fatalf("got %d datasets, want 4", len(m.Datasets))
+	if len(m.Datasets) != 6 {
+		t.Fatalf("got %d datasets, want 6", len(m.Datasets))
 	}
 	for _, d := range m.Datasets {
 		if d.Kind != "curated" && d.Kind != "daily" {
@@ -82,8 +82,6 @@ func TestGoldenCases(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// servers is in every expected.json but not yet in the manifest
-	tables := append([]string{"servers"}, m.Tables...)
 	for _, c := range cases {
 		for _, p := range []string{"case.json", "expected.json"} {
 			if _, err := Files.ReadFile("testdata/" + c + "/" + p); err != nil {
@@ -104,7 +102,7 @@ func TestGoldenCases(t *testing.T) {
 			t.Errorf("%s: %v", c, err)
 			continue
 		}
-		for _, table := range tables {
+		for _, table := range m.Tables {
 			if _, ok := expected.Tables[table]; !ok {
 				t.Errorf("%s: expected.json has no %s table", c, table)
 			}

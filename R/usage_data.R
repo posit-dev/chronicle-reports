@@ -8,9 +8,9 @@
 #
 # Counts are calendar-month counts, except for the daily `servers` table, and
 # are always keyed by `product_id`, which ties the usage back to the license it
-# was collected for. The monthly tables are computed by the shared SQL in
+# was collected for. Every table is computed by the shared SQL in
 # `inst/usage/sql/` (see `R/usage_sql.R`), which also writes these labels as
-# literals. `servers` is still computed in R (see `R/usage_servers.R`).
+# literals.
 
 USAGE_UNSPECIFIED_PRODUCT <- "(unspecified)"
 USAGE_UNKNOWN_APP_MODE <- "unknown"
@@ -41,12 +41,6 @@ usage_window <- function(months, today) {
   last <- usage_month(today)
   first <- seq(last, by = "-1 month", length.out = months)[months]
   c(first, last)
-}
-
-#' @noRd
-usage_label_product <- function(x) {
-  x <- as.character(x)
-  ifelse(is.na(x) | x == "", USAGE_UNSPECIFIED_PRODUCT, x)
 }
 
 #' Empty versions of the five report tables
@@ -90,15 +84,6 @@ usage_empty_tables <- function(window = NULL) {
   )
   attr(tables, "window") <- window
   tables
-}
-
-#' Add constant columns that older datasets may not have
-#' @noRd
-usage_with_defaults <- function(ds, defaults) {
-  for (col in setdiff(names(defaults), names(ds))) {
-    ds <- dplyr::mutate(ds, !!!stats::setNames(list(defaults[[col]]), col))
-  }
-  ds
 }
 
 #' Load monthly usage data
@@ -162,15 +147,7 @@ chronicle_usage_data <- function(
   today = Sys.Date()
 ) {
   window <- usage_window(months, today)
-  tables <- usage_query_tables(base_path, window)
-
-  servers <- dplyr::bind_rows(
-    usage_read_heartbeats("connect", base_path, window, today),
-    usage_read_heartbeats("workbench", base_path, window, today)
-  )
-  keep <- servers$date >= window[1] & servers$date <= as.Date(today) - 1
-  tables$servers <- servers[keep, ] |>
-    dplyr::arrange(dplyr::across(dplyr::everything()))
+  tables <- usage_query_tables(base_path, window, today)
 
   attr(tables, "window") <- window
   attr(tables, "as_of") <- as.Date(today)

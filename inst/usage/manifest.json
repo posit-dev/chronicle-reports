@@ -1,5 +1,5 @@
 {
-  "tables": ["active_users", "content_hits", "content_deployments", "sessions"],
+  "tables": ["active_users", "content_hits", "content_deployments", "sessions", "servers"],
   "datasets": [
     {"view": "connect_hits", "kind": "curated", "path": "connect/content_hits_totals_by_user",
      "columns": [
@@ -25,6 +25,18 @@
        {"name": "timestamp", "type": "TIMESTAMPTZ"},
        {"name": "product_id", "type": "VARCHAR", "default": ""},
        {"name": "guid", "type": "VARCHAR"},
-       {"name": "app_mode", "type": "VARCHAR"}]}
+       {"name": "app_mode", "type": "VARCHAR"}]},
+    {"view": "connect_heartbeats", "kind": "curated", "path": "connect/heartbeats",
+     "columns": [
+       {"name": "date", "type": "DATE"},
+       {"name": "timestamp", "type": "TIMESTAMPTZ"},
+       {"name": "product_id", "type": "VARCHAR", "default": ""},
+       {"name": "host_name", "type": "VARCHAR"}]},
+    {"view": "workbench_heartbeats", "kind": "curated", "path": "workbench/heartbeats",
+     "columns": [
+       {"name": "date", "type": "DATE"},
+       {"name": "timestamp", "type": "TIMESTAMPTZ"},
+       {"name": "product_id", "type": "VARCHAR", "default": ""},
+       {"name": "host_name", "type": "VARCHAR"}]}
   ]
 }
