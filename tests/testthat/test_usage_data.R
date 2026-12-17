@@ -235,3 +235,50 @@ test_that("a column that older files lack keeps its values in newer files", {
   expect_equal(hits$app_mode, c("unknown", "shiny"))
   expect_equal(hits$hits, c(3, 5))
 })
+
+test_that("daily timestamps in nanoseconds keep their month", {
+  # Chronicle writes daily timestamps as Timestamp(Nanosecond), often with
+  # digits below a microsecond. DuckDB's cast to TIMESTAMPTZ rounds them to
+  # the nearest microsecond.
+  path <- withr::local_tempdir()
+  write_ns <- function(metric, day, timestamps, ...) {
+    table <- arrow::arrow_table(
+      timestamp = arrow::Array$create(timestamps)$cast(
+        arrow::timestamp("ns", "UTC")
+      ),
+      product_id = "p1",
+      ...
+    )
+    file <- file.path(path, "daily/v2", metric, day, "data.parquet")
+    dir.create(dirname(file), recursive = TRUE)
+    arrow::write_parquet(table, file)
+  }
+  write_ns(
+    "connect_content_published",
+    "2026/10/31",
+    "2026-10-31T23:59:59.123456789Z",
+    content_guid = "c1"
+  )
+  write_ns(
+    "connect_content_published",
+    "2026/11/01",
+    "2026-11-01T00:00:00.000000500Z",
+    content_guid = "c2"
+  )
+  write_ns(
+    "connect_contents",
+    "2026/11/02",
+    rep("2026-11-02T08:00:00.123456789Z", 2),
+    guid = c("c1", "c2"),
+    app_mode = c("shiny", "quarto-static")
+  )
+
+  tables <- suppressMessages(
+    chronicle_usage_data(path, today = USAGE_TEST_TODAY)
+  )
+  deployments <- tables$content_deployments
+  expect_equal(deployments$month, month_of(c("2026-10", "2026-11")))
+  expect_equal(deployments$product_id, c("p1", "p1"))
+  expect_equal(deployments$app_mode, c("shiny", "quarto-static"))
+  expect_equal(deployments$deployments, c(1, 1))
+})

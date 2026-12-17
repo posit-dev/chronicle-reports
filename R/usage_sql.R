@@ -63,7 +63,7 @@ usage_arrow_type <- function(type) {
     DATE = arrow::date32(),
     VARCHAR = arrow::utf8(),
     BIGINT = arrow::int64(),
-    TIMESTAMPTZ = arrow::timestamp("us", "UTC"),
+    TIMESTAMPTZ = arrow::timestamp("ns", "UTC"),
     stop("Unsupported usage manifest column type: ", type, call. = FALSE)
   )
 }
