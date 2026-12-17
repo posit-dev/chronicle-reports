@@ -6,6 +6,7 @@
 ^\.Rproj\.user$
 ^\.claude$
 ^\.claude-notes$
+^\.superpowers$
 ^\.github$
 ^\.lintr$
 ^\.pre-commit-config\.yaml$
