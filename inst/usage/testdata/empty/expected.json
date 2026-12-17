@@ -8,6 +8,7 @@
     "active_users": [],
     "content_hits": [],
     "content_deployments": [],
-    "sessions": []
+    "sessions": [],
+    "servers": []
   }
 }

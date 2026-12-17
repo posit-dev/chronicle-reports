@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-17T18:44:59Z",
+  "as_of": "2026-11-06",
+  "first_month": "2025-12",
+  "last_month": "2026-11",
+  "tables": {
+    "active_users": [],
+    "content_hits": [],
+    "content_deployments": [],
+    "sessions": [],
+    "servers": [
+      {
+        "date": "2026-11-02",
+        "product": "connect",
+        "product_id": "p1",
+        "servers_min": 2,
+        "servers_max": 2,
+        "servers_median": 2
+      },
+      {
+        "date": "2026-11-02",
+        "product": "connect",
+        "product_id": "p2",
+        "servers_min": 1,
+        "servers_max": 2,
+        "servers_median": 1.5
+      },
+      {
+        "date": "2026-11-03",
+        "product": "connect",
+        "product_id": "p1",
+        "servers_min": 1,
+        "servers_max": 2,
+        "servers_median": 1
+      },
+      {
+        "date": "2026-11-03",
+        "product": "connect",
+        "product_id": "p2",
+        "servers_min": 2,
+        "servers_max": 2,
+        "servers_median": 2
+      },
+      {
+        "date": "2026-11-04",
+        "product": "connect",
+        "product_id": "p1",
+        "servers_min": 1,
+        "servers_max": 2,
+        "servers_median": 1
+      }
+    ]
+  }
+}

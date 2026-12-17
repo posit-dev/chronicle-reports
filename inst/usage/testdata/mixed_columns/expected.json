@@ -85,6 +85,7 @@
         "session_type": "RStudio",
         "sessions": 3
       }
-    ]
+    ],
+    "servers": []
   }
 }

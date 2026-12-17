@@ -1,5 +1,5 @@
 test_that("golden cases exist", {
-  expect_gte(length(usage_golden_cases()), 7)
+  expect_gte(length(usage_golden_cases()), 18)
 })
 
 for (tz in c("UTC", "America/New_York")) {

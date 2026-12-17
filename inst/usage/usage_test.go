@@ -1,6 +1,7 @@
 package usage
 
 import (
+	"encoding/json"
 	"regexp"
 	"strings"
 	"testing"
@@ -74,9 +75,15 @@ func TestGoldenCases(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cases) < 7 {
-		t.Fatalf("got %d cases, want at least 7", len(cases))
+	if len(cases) < 18 {
+		t.Fatalf("got %d cases, want at least 18", len(cases))
 	}
+	m, err := LoadManifest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// servers is in every expected.json but not yet in the manifest
+	tables := append([]string{"servers"}, m.Tables...)
 	for _, c := range cases {
 		for _, p := range []string{"case.json", "expected.json"} {
 			if _, err := Files.ReadFile("testdata/" + c + "/" + p); err != nil {
@@ -85,6 +92,22 @@ func TestGoldenCases(t *testing.T) {
 		}
 		if _, err := Files.ReadDir("testdata/" + c + "/data"); err != nil {
 			t.Errorf("%s: %v", c, err)
+		}
+		b, err := Files.ReadFile("testdata/" + c + "/expected.json")
+		if err != nil {
+			continue
+		}
+		var expected struct {
+			Tables map[string]json.RawMessage `json:"tables"`
+		}
+		if err := json.Unmarshal(b, &expected); err != nil {
+			t.Errorf("%s: %v", c, err)
+			continue
+		}
+		for _, table := range tables {
+			if _, ok := expected.Tables[table]; !ok {
+				t.Errorf("%s: expected.json has no %s table", c, table)
+			}
 		}
 	}
 }
