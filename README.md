@@ -269,7 +269,7 @@ The deployed content must be able to read the Chronicle data files on the Connec
 
 ## Sample Data
 
-Use `chronicle_sample_data()` to explore Chronicle Reports without access to real Chronicle data. This function creates a temporary directory with about six months of sample metrics for both Connect and Workbench, including product IDs, content types and deployments. Generating it takes a few seconds, and it is cached for the rest of the R session.
+Use `chronicle_sample_data()` to explore Chronicle Reports without access to real Chronicle data. The sample covers about six months of Connect and Workbench activity, including product IDs, content types and deployments. By default, the function creates the sample once in a temporary directory and reuses it until the R session ends.
 
 Sample data includes realistic user roles (viewers, publishers, administrators), environments (Production, Development, Staging), and usage data.
 
@@ -290,7 +290,9 @@ data <- chronicle.reports::chronicle_data("connect/user_totals", sample_path)
 data |> dplyr::collect()
 ```
 
-The sample data is cached per R session and automatically cleaned up. Use `chronicle_sample_data(refresh = TRUE)` to regenerate.
+R removes the temporary sample when the session ends. To keep a sample across sessions, supply a dedicated directory, for example `chronicle_sample_data(base_path = "~/chronicle-sample")`.
+
+The function creates the sample in a new or empty directory and reuses a compatible sample. For any other nonempty directory, including an older sample that lacks the required folders, the function stops without changing anything. Choose a new path to keep those files. **Setting `refresh = TRUE` deletes the entire directory, including unrelated files, before creating a new sample.**
 
 ## Data Access for Custom Analysis
 

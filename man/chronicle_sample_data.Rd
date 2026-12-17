@@ -7,17 +7,24 @@
 chronicle_sample_data(refresh = FALSE, base_path = NULL)
 }
 \arguments{
-\item{refresh}{Logical. If TRUE, regenerate sample data even if cached.
-Default is FALSE. When FALSE, the function reuses existing valid data for
-both default temp directories and custom paths. When TRUE, data is always
-regenerated to ensure freshness.}
+\item{refresh}{Logical. Defaults to \code{FALSE}. Setting \code{refresh = TRUE}
+\strong{deletes the entire directory, including any unrelated files}, before
+generating new sample data.}
 
-\item{base_path}{Character path to directory where sample data should be
-created. If NULL (default), creates in a temporary directory that is
-cached and automatically cleaned up at session end. If specified, creates
-data at the given path with no automatic cleanup. When \code{refresh=FALSE}
-and the directory exists, the function validates the structure and reuses
-existing data if valid, otherwise regenerates.}
+\item{base_path}{Path to the sample directory. The default (\code{NULL}) uses
+a temporary directory that R removes when the session ends. To keep
+a sample across sessions, choose a directory outside \code{tempdir()}.
+
+If you supply a path and leave \code{refresh = FALSE} (the default), the
+function checks the directory before writing any files.
+\itemize{
+\item If the directory is empty or doesn't exist, it creates sample data.
+\item If the directory contains the expected folders for Connect publish
+events and both Connect and Workbench heartbeats, it reuses the sample.
+\item Otherwise, it stops with an error and leaves the directory untouched.
+This includes older samples that lack one of those folders. Choose a
+new path to keep the old sample.
+}}
 }
 \value{
 Character path to the sample Chronicle data directory
@@ -25,7 +32,8 @@ Character path to the sample Chronicle data directory
 \description{
 This function creates a sample Chronicle data directory for
 exploring package functionality without needing access to real Chronicle
-data. The sample data is created once per R session and cached.
+data. By default, the function reuses the same temporary directory
+throughout the R session.
 }
 \details{
 The sample data covers about six months, ending yesterday, and includes:
@@ -62,7 +70,7 @@ using the products one after another, so activity grows over the period.
 # Get path to sample data (default temp directory)
 sample_path <- chronicle_sample_data()
 
-# Reuse cached sample data (fast)
+# Reuse the sample in this session's temporary directory
 sample_path <- chronicle_sample_data()
 
 # Force refresh of sample data
@@ -82,7 +90,6 @@ chronicle_list_data(sample_path)
 data <- chronicle_data("connect/user_totals", sample_path)
 dplyr::collect(data)
 
-# Clean up (default temp dir cleaned automatically at session end)
-# For custom directories, manual cleanup is needed
+# Remove the example directory we created above
 unlink(custom_dir, recursive = TRUE)
 }

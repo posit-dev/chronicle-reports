@@ -4,6 +4,7 @@
 * `chronicle_usage_data()` now returns a `servers` table alongside the monthly summaries.
 * `chronicle_sample_data()` now includes Connect and Workbench heartbeats (with an outage, a brief extra server and a churn day) for the servers chart.
 * The `usage` report now follows the Posit brand: Open Sans and Source Code Pro (shipped with the app, so nothing is fetched from the web), the Posit logo, brand colors for text, cards, controls and chart series, and a focus ring that meets WCAG AA.
+* `chronicle_sample_data()` now stops if a nonempty custom directory lacks the expected sample folders. Only `refresh = TRUE` deletes the entire custom directory. Custom samples also survive session cleanup.
 
 # chronicle.reports 1.2.0
 
