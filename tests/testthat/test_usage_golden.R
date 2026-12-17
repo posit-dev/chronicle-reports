@@ -14,9 +14,11 @@ for (tz in c("UTC", "America/New_York")) {
       ))
       out <- withr::local_tempfile(fileext = ".json")
       chronicle_usage_to_json(tables, out)
+      equal <- usage_json_equal(out, file.path(case, "expected.json"))
       expect_true(
-        usage_json_equal(out, file.path(case, "expected.json")),
-        label = basename(case)
+        isTRUE(equal),
+        label = basename(case),
+        info = paste(attr(equal, "diff"), collapse = "\n")
       )
     }
   })
