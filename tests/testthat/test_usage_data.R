@@ -150,3 +150,16 @@ test_that("missing datasets give empty tables with the right columns", {
     c("month", "product_id", "app_mode", "authenticated", "hits")
   )
 })
+
+test_that("an empty dataset directory counts as missing", {
+  path <- create_usage_fixture()
+  on.exit(unlink(path, recursive = TRUE))
+  dir <- file.path(path, "curated/v2/workbench/session_start_totals_by_user")
+  unlink(dir, recursive = TRUE)
+  dir.create(dir, recursive = TRUE)
+
+  tables <- suppressMessages(chronicle_usage_data(path, today = USAGE_TEST_TODAY))
+  expect_equal(nrow(tables$sessions), 0L)
+  expect_false(any(tables$active_users$product == "workbench"))
+  expect_gt(nrow(tables$content_hits), 0L)
+})

@@ -48,7 +48,6 @@ func TestLoadManifest(t *testing.T) {
 }
 
 func TestQueryExistsForEveryTable(t *testing.T) {
-	t.Skip("SQL added in Task 3")
 	m, err := LoadManifest()
 	if err != nil {
 		t.Fatal(err)

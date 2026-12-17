@@ -28,6 +28,7 @@ All reports are now located in [inst/apps/](inst/apps/) and can be run using `ch
 3. **Usage Report** ([inst/apps/usage/app.R](inst/apps/usage/app.R))
    - Monthly usage per `product_id` over the last 12 months: active users, content hits, content deployments, sessions started
    - Data comes from `chronicle_usage_data()` ([R/usage_data.R](R/usage_data.R)); the app only consumes the table list it returns
+   - The numbers come from the shared DuckDB SQL in [inst/usage/sql/](inst/usage/sql/), run by [R/usage_sql.R](R/usage_sql.R) and by the private usage sender; golden cases in `inst/usage/testdata/` check both
    - Download button exports an aggregate-only JSON file ([R/usage_export.R](R/usage_export.R)); `CHRONICLE_USAGE_FILE` rebuilds the report from it
    - Entry point: `chronicle_run_app("usage")`
 
