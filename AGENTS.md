@@ -116,6 +116,20 @@ chronicle_run_app("connect", base_path = "/path/to/chronicle/data")
 chronicle_run_app("workbench", base_path = "s3://chronicle-bucket/optional-prefix")
 ```
 
+### Testing
+
+The project uses testthat for unit tests:
+
+```r
+library(testthat)
+test()
+```
+
+### Pre-commit Hooks
+
+The project uses pre-commit hooks (`.pre-commit-config.yaml`) for code quality checks.
+Make sure changes pass linting before committing.
+
 ### Adding a New Report
 
 1. Create a new directory in `inst/apps/` (e.g., `inst/apps/my_report/`)
@@ -282,3 +296,7 @@ daily count.
 - Consider responsive design when modifying UI layouts
 - Validate data filtering logic carefully - user counts must be calculated correctly
 - S3 and local filesystem paths should both be supported
+- Keep your working notes in the `.claude-notes` directory. Create (or use) a directory
+  with today's date and add files within it as needed (for example
+  `.claude-notes/2025-10-25/some-notes.md`). Refer to these notes when starting new tasks
+  or when you need context about the codebase.
