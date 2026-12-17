@@ -4,7 +4,7 @@
     "name": "chronicle.reports",
     "version": "1.2.0.9000"
   },
-  "generated_at": "2026-12-17T01:18:12Z",
+  "generated_at": "2026-12-17T19:21:26Z",
   "as_of": "2026-11-06",
   "first_month": "2025-12",
   "last_month": "2026-11",
@@ -86,6 +86,31 @@
         "sessions": 3
       }
     ],
-    "servers": []
+    "servers": [
+      {
+        "date": "2026-01-07",
+        "product": "connect",
+        "product_id": "(unspecified)",
+        "servers_min": 1,
+        "servers_max": 1,
+        "servers_median": 1
+      },
+      {
+        "date": "2026-01-08",
+        "product": "connect",
+        "product_id": "(unspecified)",
+        "servers_min": 1,
+        "servers_max": 1,
+        "servers_median": 1
+      },
+      {
+        "date": "2026-10-07",
+        "product": "connect",
+        "product_id": "p1",
+        "servers_min": 2,
+        "servers_max": 2,
+        "servers_median": 2
+      }
+    ]
   }
 }
