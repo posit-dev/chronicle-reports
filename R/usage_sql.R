@@ -52,6 +52,42 @@ usage_has_parquet <- function(path) {
   )
 }
 
+#' The arrow type a manifest column type is read as
+#'
+#' Arrow casts each file's column to this type, so files that store a
+#' timestamp in another unit or an integer in fewer bits still read.
+#' @noRd
+usage_arrow_type <- function(type) {
+  switch(
+    type,
+    DATE = arrow::date32(),
+    VARCHAR = arrow::utf8(),
+    BIGINT = arrow::int64(),
+    TIMESTAMPTZ = arrow::timestamp("us", "UTC"),
+    stop("Unsupported usage manifest column type: ", type, call. = FALSE)
+  )
+}
+
+#' The arrow schema a manifest dataset is opened with
+#'
+#' Arrow otherwise takes the schema of one file for the whole dataset, so a
+#' column that older files lack would be dropped from the newer files too.
+#' With this schema, every file's rows get each manifest column, NULL when the
+#' file lacks it. It holds only the manifest columns and the partition
+#' columns, so other columns are never read.
+#' @noRd
+usage_dataset_schema <- function(dataset) {
+  partitions <- if (dataset$kind == "curated") {
+    list(date = arrow::date32())
+  } else {
+    list(Year = arrow::int32(), Month = arrow::int32(), Day = arrow::int32())
+  }
+  columns <- lapply(dataset$columns, function(col) usage_arrow_type(col$type))
+  names(columns) <- vapply(dataset$columns, `[[`, character(1), "name")
+  fields <- c(columns, partitions[setdiff(names(partitions), names(columns))])
+  do.call(arrow::schema, fields)
+}
+
 #' Open a manifest dataset with arrow, or NULL (with a message) when it is
 #' missing or holds no data
 #' @noRd
@@ -71,17 +107,19 @@ usage_open_dataset <- function(dataset, base_path) {
     return(NULL)
   }
 
-  ds <- if (kind == "curated") {
-    chronicle_data(dataset$path, base_path)
+  schema <- usage_dataset_schema(dataset)
+  if (kind == "curated") {
+    # As chronicle_data() opens it, with the schema of every file's columns
+    arrow::open_dataset(
+      chronicle_fs(path),
+      hive_style = TRUE,
+      partitioning = arrow::schema(date = arrow::date32()),
+      schema = schema,
+      format = "parquet"
+    )
   } else {
-    chronicle_raw_data(dataset$path, base_path)
+    chronicle_raw_data(dataset$path, base_path, schema = schema)
   }
-  partitions <- if (kind == "curated") "date" else c("Year", "Month", "Day")
-  if (length(setdiff(names(ds$schema), partitions)) == 0) {
-    message("Chronicle dataset '", dataset$path, "' has no columns at ", path)
-    return(NULL)
-  }
-  ds
 }
 
 #' Quote a SQL identifier
@@ -99,23 +137,22 @@ usage_sql_string <- function(x) {
 #' Create the view a manifest dataset describes
 #'
 #' The view selects exactly the manifest's columns, cast to the manifest's
-#' types. A column the data lacks is filled with its manifest default, or NULL.
-#' A missing dataset gives an empty view with the same columns.
+#' types. A column that is NULL, including in the rows of files that lack it,
+#' gets its manifest default when it has one. A missing dataset gives an empty
+#' view with the same columns.
 #' @return `invisible(NULL)`
 #' @noRd
 usage_register_dataset <- function(con, dataset, base_path, window) {
   ds <- usage_open_dataset(dataset, base_path)
-  present <- if (is.null(ds)) character() else names(ds$schema)
 
   columns <- vapply(
     dataset$columns,
     function(col) {
-      value <- if (col$name %in% present) {
-        usage_sql_ident(col$name)
-      } else if (!is.null(col$default)) {
-        usage_sql_string(col$default)
-      } else {
-        "NULL"
+      value <- if (is.null(ds)) "NULL" else usage_sql_ident(col$name)
+      if (!is.null(col$default)) {
+        value <- paste0(
+          "COALESCE(", value, ", ", usage_sql_string(col$default), ")"
+        )
       }
       paste0(
         "CAST(", value, " AS ", col$type, ") AS ", usage_sql_ident(col$name)
@@ -130,13 +167,13 @@ usage_register_dataset <- function(con, dataset, base_path, window) {
   } else {
     raw <- paste0(dataset$view, "__raw")
     duckdb::duckdb_register_arrow(con, raw, ds)
-    sql <- paste(select, "FROM", usage_sql_ident(raw))
-    if (dataset$kind == "daily") {
-      # Skip the YYYY/ directories before the window without opening them
-      year <- as.integer(format(window[1], "%Y"))
-      sql <- paste0(sql, ' WHERE "Year" >= ', year)
+    # Skip the partitions before the window without opening their files
+    filter <- if (dataset$kind == "daily") {
+      paste0('"Year" >= ', as.integer(format(window[1], "%Y")))
+    } else {
+      paste0('"date" >= DATE ', usage_sql_string(format(window[1])))
     }
-    sql
+    paste(select, "FROM", usage_sql_ident(raw), "WHERE", filter)
   }
 
   DBI::dbExecute(

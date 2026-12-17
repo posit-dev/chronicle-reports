@@ -163,3 +163,75 @@ test_that("an empty dataset directory counts as missing", {
   expect_false(any(tables$active_users$product == "workbench"))
   expect_gt(nrow(tables$content_hits), 0L)
 })
+
+test_that("an empty daily dataset directory counts as missing", {
+  path <- create_usage_fixture()
+  on.exit(unlink(path, recursive = TRUE))
+  dir <- file.path(path, "daily/v2/connect_contents")
+  unlink(dir, recursive = TRUE)
+  dir.create(dir, recursive = TRUE)
+
+  expect_message(
+    tables <- chronicle_usage_data(path, today = USAGE_TEST_TODAY),
+    "'connect_contents' has no data"
+  )
+  deployments <- tables$content_deployments
+  expect_gt(nrow(deployments), 0L)
+  expect_true(all(deployments$app_mode == "unknown"))
+})
+
+test_that("files in partitions before the window are not read", {
+  # The window starts 2025-12-01. These files are not Parquet, so reading
+  # either one would fail.
+  corrupt <- c(
+    "curated/v2/connect/content_hits_totals_by_user/date=2025-01-01/part-0.parquet",
+    "daily/v2/connect_contents/2024/06/01/data.parquet"
+  )
+  for (file in corrupt) {
+    path <- create_usage_fixture()
+    expected <- chronicle_usage_data(path, today = USAGE_TEST_TODAY)
+    dir.create(dirname(file.path(path, file)), recursive = TRUE)
+    writeLines("not a parquet file", file.path(path, file))
+
+    expect_equal(
+      chronicle_usage_data(path, today = USAGE_TEST_TODAY),
+      expected,
+      label = file
+    )
+    unlink(path, recursive = TRUE)
+  }
+})
+
+test_that("a column that older files lack keeps its values in newer files", {
+  path <- withr::local_tempdir()
+  # The oldest file sorts first and was written before product_id and
+  # app_mode existed
+  old <- data.frame(
+    date = as.Date("2026-01-05"),
+    environment = "prod",
+    content_guid = "c1",
+    user_guid = "u1",
+    hits = 3L
+  )
+  new <- data.frame(
+    date = as.Date("2026-10-05"),
+    product_id = "p1",
+    environment = "prod",
+    content_guid = "c1",
+    user_guid = "u2",
+    hits = 5L,
+    app_mode = "shiny"
+  )
+  write_sample_parquet_internal(old, path, "connect/content_hits_totals_by_user")
+  write_sample_parquet_internal(new, path, "connect/content_hits_totals_by_user")
+
+  tables <- suppressMessages(
+    chronicle_usage_data(path, today = USAGE_TEST_TODAY)
+  )
+  hits <- tables$content_hits
+  expect_equal(nrow(hits), 2L)
+  expect_equal(hits$month, month_of(c("2026-01", "2026-10")))
+  expect_equal(hits$product_id, c(USAGE_UNSPECIFIED_PRODUCT, "p1"))
+  expect_equal(hits$app_mode, c("unknown", "shiny"))
+  expect_equal(hits$hits, c(3, 5))
+})
