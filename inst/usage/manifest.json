@@ -1,0 +1,30 @@
+{
+  "tables": ["active_users", "content_hits", "content_deployments", "sessions"],
+  "datasets": [
+    {"view": "connect_hits", "kind": "curated", "path": "connect/content_hits_totals_by_user",
+     "columns": [
+       {"name": "date", "type": "DATE"},
+       {"name": "product_id", "type": "VARCHAR", "default": ""},
+       {"name": "app_mode", "type": "VARCHAR", "default": ""},
+       {"name": "user_guid", "type": "VARCHAR"},
+       {"name": "hits", "type": "BIGINT"}]},
+    {"view": "workbench_sessions", "kind": "curated", "path": "workbench/session_start_totals_by_user",
+     "columns": [
+       {"name": "date", "type": "DATE"},
+       {"name": "product_id", "type": "VARCHAR", "default": ""},
+       {"name": "user_guid", "type": "VARCHAR"},
+       {"name": "session_type", "type": "VARCHAR"},
+       {"name": "sessions_started", "type": "BIGINT"}]},
+    {"view": "connect_published", "kind": "daily", "path": "connect_content_published",
+     "columns": [
+       {"name": "timestamp", "type": "TIMESTAMPTZ"},
+       {"name": "product_id", "type": "VARCHAR", "default": ""},
+       {"name": "content_guid", "type": "VARCHAR"}]},
+    {"view": "connect_contents", "kind": "daily", "path": "connect_contents",
+     "columns": [
+       {"name": "timestamp", "type": "TIMESTAMPTZ"},
+       {"name": "product_id", "type": "VARCHAR", "default": ""},
+       {"name": "guid", "type": "VARCHAR"},
+       {"name": "app_mode", "type": "VARCHAR"}]}
+  ]
+}

@@ -1,0 +1,26 @@
+---
+name: Usage Go module
+
+on:
+  push:
+    branches: [main, dev]
+    paths: ["inst/usage/**"]
+  pull_request:
+    paths: ["inst/usage/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: inst/usage
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: inst/usage/go.mod
+      - run: go vet ./...
+      - run: go test ./...

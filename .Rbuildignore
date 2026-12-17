@@ -14,3 +14,6 @@
 ^notes\.txt$
 ^user-examples$
 ^data-raw$
+^inst/usage/go\.mod$
+^inst/usage/.*\.go$
+^inst/usage/README\.md$

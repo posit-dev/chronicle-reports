@@ -1,0 +1,34 @@
+# Usage report: shared SQL
+
+This directory holds the SQL, manifest, DuckDB version pin and golden test cases for the usage report. The R package (`chronicle_usage_data()`) and the private usage sender program both use them, so both produce the same numbers. Go code here (`usage.go`) embeds the files so the sender can import them as the module `github.com/posit-dev/chronicle-reports/inst/usage`.
+
+## Files
+
+- `sql/*.sql`: one query per output table
+- `manifest.json`: the output tables and the input datasets (view name, kind, path, columns, types, defaults)
+- `DUCKDB_VERSION`: the DuckDB core version the sender ships and CI uses for the R golden test
+- `testdata/<case>/`: golden cases, each with `case.json`, `expected.json` and `data/`
+
+## Runner contract
+
+Each runner, R or Go, does the following before it runs the SQL:
+
+1. Runs `SET TimeZone = 'UTC'`, so month boundaries are UTC whatever the host's time zone.
+2. For each manifest entry, finds the dataset under the base path (`<base>/<kind>/v2/<path>/`). If it does not exist, or has no Parquet files, creates an empty view with the listed columns and types.
+3. Otherwise creates a view with the manifest's view name that selects exactly the listed columns, cast to the listed types. Curated datasets get `date` from their hive partition (`date=YYYY-MM-DD`). Daily datasets need no partition columns, because the SQL filters them on `timestamp`. A runner may skip daily files whose `YYYY/MM/DD` directory is before the window.
+4. Fills any listed column the data lacks with the manifest default (`NULL` when there is no default).
+5. Creates a one-row table `usage_window(first_month DATE, last_month DATE)`, each the first day of a month. The SQL reads the window from this table rather than from bound parameters, because the DuckDB command-line program cannot bind parameters.
+
+The SQL returns exactly the columns of the tables in `usage_empty_tables()` (`R/usage_data.R`), in the same order, and ends with `ORDER BY ALL`, so both runners get the same row order. Every `month` column is a `DATE`. Month formatting and JSON writing stay in each runner.
+
+## Golden cases
+
+The `expected.json` files come only from `data-raw/usage-golden.R`. Do not edit them by hand.
+
+## Tags
+
+The Go module is tagged `inst/usage/vX.Y.Z`. Bump the minor version for a change to the SQL or manifest, and the patch version for a change to test data only.
+
+## Review
+
+A change here changes the numbers the sender reports to Posit. Review it against the sender's anti-goals before merging.
