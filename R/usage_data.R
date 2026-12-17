@@ -178,7 +178,7 @@ usage_read_connect_hits <- function(base_path, window) {
   )
 }
 
-#' Load a raw daily dataset, or NULL (with a message) when it is absent
+#' Load a raw daily dataset, or NULL when it is missing or has no files
 #' @noRd
 usage_open_raw <- function(metric, base_path) {
   path <- chronicle_path(base_path, metric, "daily")
@@ -186,7 +186,13 @@ usage_open_raw <- function(metric, base_path) {
     message("Chronicle dataset '", metric, "' not found at ", path)
     return(NULL)
   }
-  chronicle_raw_data(metric, base_path)
+
+  dataset <- chronicle_raw_data(metric, base_path)
+  if (!length(dataset$files)) {
+    message("No Parquet files found for Chronicle dataset '", metric, "'.")
+    return(NULL)
+  }
+  dataset
 }
 
 #' Connect deployments from raw publish events, typed by the latest snapshot
@@ -343,7 +349,9 @@ usage_read_workbench_sessions <- function(base_path, window) {
 #'   `month` is the first day of the month and `date` a day.
 #'   The reporting window is stored in the `"window"` attribute and the date it
 #'   was built for in the `"as_of"` attribute.
-#'   A dataset that is not available yields an empty table.
+#'   Missing or empty datasets contribute no rows. For example, if Workbench
+#'   has no heartbeats yet, `servers` can still contain Connect counts.
+#'   Permission and read errors stop the report.
 #' @keywords internal
 #' @export
 #'

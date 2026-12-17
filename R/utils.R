@@ -99,13 +99,17 @@ chronicle_list_dirs <- function(path) {
 #'
 #' @param path Directory path (local or s3://)
 #'
-#' @return TRUE if the path exists, FALSE otherwise
+#' @return TRUE if the path exists, FALSE otherwise. Local permission errors
+#'   propagate to the caller.
 #'
 #' @keywords internal
 #' @noRd
 chronicle_dataset_exists <- function(path) {
   if (!startsWith(path, "s3://")) {
-    return(dir.exists(path))
+    # Arrow distinguishes a missing directory from a permission error.
+    fs <- arrow::LocalFileSystem$create()
+    info <- fs$GetFileInfo(path.expand(path))[[1]]
+    return(info$type == arrow::FileType$Directory)
   }
 
   tryCatch(
@@ -134,7 +138,9 @@ chronicle_dataset_exists <- function(path) {
 #' @param ymd Optional list with year, month, day for specific date filtering
 #' @param schema Optional Arrow schema for the dataset
 #'
-#' @return Arrow dataset object
+#' @return An Arrow dataset. With the default `ymd = NULL`, the dataset has
+#'   zero files if the metric directory is empty. The function raises an
+#'   error if the directory is missing or unreadable.
 #' @export
 #'
 #' @examples
@@ -181,7 +187,12 @@ chronicle_raw_data <- function(
     path <- glue::glue("{path}{year_str}/{month_str}/{day_str}/")
     partitioning <- NULL
   } else {
-    partitioning <- c("Year", "Month", "Day")
+    # Empty partition directories have no files from which to infer types.
+    partitioning <- arrow::schema(
+      Year = arrow::int32(),
+      Month = arrow::int32(),
+      Day = arrow::int32()
+    )
   }
 
   arrow::open_dataset(
@@ -201,11 +212,11 @@ chronicle_raw_data <- function(
 #' @param metric Name of the curated metric to retrieve (e.g., "connect/user_totals")
 #' @param base_path Base path to Chronicle data directory
 #'
-#' @return Arrow dataset object, or `NULL` (with a message) when the curated
-#'   dataset directory does not exist yet -- for example on a new install
-#'   where the Chronicle Agent has not completed its first
-#'   collection and curation cycle, or when data for that product is not
-#'   being collected.
+#' @return An Arrow dataset, or `NULL` with a message if the curated dataset
+#'   directory is missing, empty, or contains only empty `date=YYYY-MM-DD`
+#'   partitions. This can happen before the first collection or after
+#'   retention removes the last file. Permission errors, invalid partition
+#'   names and Parquet read errors propagate to the caller.
 #' @export
 #'
 #' @examples
@@ -247,12 +258,36 @@ chronicle_data <- function(
     return(NULL)
   }
 
-  arrow::open_dataset(
-    chronicle_fs(path),
-    hive_style = TRUE,
-    partitioning = arrow::schema(date = arrow::date32()),
-    format = "parquet"
+  source <- chronicle_fs(path)
+  dataset <- tryCatch(
+    arrow::open_dataset(
+      source,
+      hive_style = TRUE,
+      partitioning = arrow::schema(date = arrow::date32()),
+      format = "parquet"
+    ),
+    error = function(err) {
+      # Arrow can't validate the partition name in an empty directory.
+      # Preserve the original error unless we can confirm it's empty.
+      entries <- tryCatch(
+        if (is.character(source)) {
+          arrow::LocalFileSystem$create()$ls(path.expand(source))
+        } else {
+          source$ls()
+        },
+        error = function(...) stop(err)
+      )
+      if (length(entries)) {
+        stop(err)
+      }
+      NULL
+    }
   )
+  if (is.null(dataset) || !length(dataset$files)) {
+    message("No Parquet files found for Chronicle dataset '", metric, "'.")
+    return(NULL)
+  }
+  dataset
 }
 
 

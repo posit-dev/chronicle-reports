@@ -28,7 +28,9 @@ A list of five tibbles: \code{active_users} (\code{month}, \code{product},
 \code{month} is the first day of the month and \code{date} a day.
 The reporting window is stored in the \code{"window"} attribute and the date it
 was built for in the \code{"as_of"} attribute.
-A dataset that is not available yields an empty table.
+Missing or empty datasets contribute no rows. For example, if Workbench
+has no heartbeats yet, \code{servers} can still contain Connect counts.
+Permission and read errors stop the report.
 }
 \description{
 Builds the monthly usage counts behind the usage report from Chronicle
