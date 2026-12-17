@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-17T00:32:47Z",
+  "as_of": "2026-10-31",
+  "first_month": "2025-11",
+  "last_month": "2026-10",
+  "tables": {
+    "active_users": [
+      {
+        "month": "2026-10",
+        "product": "connect",
+        "product_id": "p1",
+        "users": 2
+      },
+      {
+        "month": "2026-10",
+        "product": "workbench",
+        "product_id": "p1",
+        "users": 2
+      }
+    ],
+    "content_hits": [
+      {
+        "month": "2026-10",
+        "product_id": "p1",
+        "app_mode": "quarto-static",
+        "authenticated": false,
+        "hits": 1
+      },
+      {
+        "month": "2026-10",
+        "product_id": "p1",
+        "app_mode": "quarto-static",
+        "authenticated": true,
+        "hits": 3
+      },
+      {
+        "month": "2026-10",
+        "product_id": "p1",
+        "app_mode": "shiny",
+        "authenticated": false,
+        "hits": 4
+      },
+      {
+        "month": "2026-10",
+        "product_id": "p1",
+        "app_mode": "shiny",
+        "authenticated": true,
+        "hits": 7
+      }
+    ],
+    "content_deployments": [
+      {
+        "month": "2026-10",
+        "product_id": "p1",
+        "app_mode": "quarto-static",
+        "deployments": 1,
+        "unique_content": 1
+      },
+      {
+        "month": "2026-10",
+        "product_id": "p1",
+        "app_mode": "shiny",
+        "deployments": 3,
+        "unique_content": 1
+      }
+    ],
+    "sessions": [
+      {
+        "month": "2026-10",
+        "product_id": "p1",
+        "session_type": "Positron",
+        "sessions": 2
+      },
+      {
+        "month": "2026-10",
+        "product_id": "p1",
+        "session_type": "RStudio",
+        "sessions": 3
+      }
+    ]
+  }
+}

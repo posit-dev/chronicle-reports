@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-17T00:32:47Z",
+  "as_of": "2026-11-06",
+  "first_month": "2025-12",
+  "last_month": "2026-11",
+  "tables": {
+    "active_users": [
+      {
+        "month": "2026-10",
+        "product": "connect",
+        "product_id": "(unspecified)",
+        "users": 1
+      },
+      {
+        "month": "2026-10",
+        "product": "workbench",
+        "product_id": "(unspecified)",
+        "users": 2
+      },
+      {
+        "month": "2026-11",
+        "product": "connect",
+        "product_id": "(unspecified)",
+        "users": 1
+      },
+      {
+        "month": "2026-11",
+        "product": "workbench",
+        "product_id": "(unspecified)",
+        "users": 1
+      }
+    ],
+    "content_hits": [
+      {
+        "month": "2026-10",
+        "product_id": "(unspecified)",
+        "app_mode": "unknown",
+        "authenticated": false,
+        "hits": 4
+      },
+      {
+        "month": "2026-10",
+        "product_id": "(unspecified)",
+        "app_mode": "unknown",
+        "authenticated": true,
+        "hits": 8
+      },
+      {
+        "month": "2026-11",
+        "product_id": "(unspecified)",
+        "app_mode": "unknown",
+        "authenticated": true,
+        "hits": 1
+      }
+    ],
+    "content_deployments": [
+      {
+        "month": "2026-10",
+        "product_id": "p1",
+        "app_mode": "quarto-static",
+        "deployments": 1,
+        "unique_content": 1
+      },
+      {
+        "month": "2026-10",
+        "product_id": "p1",
+        "app_mode": "shiny",
+        "deployments": 3,
+        "unique_content": 1
+      },
+      {
+        "month": "2026-11",
+        "product_id": "p1",
+        "app_mode": "unknown",
+        "deployments": 1,
+        "unique_content": 1
+      }
+    ],
+    "sessions": [
+      {
+        "month": "2026-10",
+        "product_id": "(unspecified)",
+        "session_type": "Positron",
+        "sessions": 1
+      },
+      {
+        "month": "2026-10",
+        "product_id": "(unspecified)",
+        "session_type": "RStudio",
+        "sessions": 2
+      },
+      {
+        "month": "2026-11",
+        "product_id": "(unspecified)",
+        "session_type": "RStudio",
+        "sessions": 4
+      }
+    ]
+  }
+}

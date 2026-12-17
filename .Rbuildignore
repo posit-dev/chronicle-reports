@@ -13,3 +13,4 @@
 ^justfile$
 ^notes\.txt$
 ^user-examples$
+^data-raw$
