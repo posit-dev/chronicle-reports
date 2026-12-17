@@ -2,9 +2,8 @@
 
 # Chronicle Reports — Context for Claude Code
 
-Project context for AI coding assistants lives in [AGENTS.md](AGENTS.md), which contains information on:
-what the project is, how to access and analyze Chronicle data
-(including the curated metric data dictionary), and how to build or alter reports. Read that file first.
+The import above loads [AGENTS.md](AGENTS.md), the shared project context for AI assistants.
+This file adds only what is specific to Claude Code and to developing the package.
 
 ## Claude Code-specific notes
 
@@ -15,32 +14,7 @@ when you need context about the codebase.
 
 ## Development Workflow
 
-### Setup
-
-```r
-# Install the package from GitHub
-pak::pak("posit-dev/chronicle-reports")
-
-# Or for development, load the package locally
-library(devtools)
-load_all()
-```
-
-### Running Reports Locally
-
-Reports expect Chronicle data at a base path (default: `/var/lib/posit-chronicle/data`):
-
-```r
-# List available apps
-chronicle_list_apps()
-# Returns: c("connect", "usage", "workbench")
-
-# Run an app with local filesystem data
-chronicle_run_app("connect", base_path = "/path/to/chronicle/data")
-
-# Run an app with S3 data
-chronicle_run_app("workbench", base_path = "s3://chronicle-bucket/optional-prefix")
-```
+Setup and running reports locally are covered in AGENTS.md under Common Tasks.
 
 ### Testing
 
