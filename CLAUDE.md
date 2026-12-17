@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # Chronicle Reports — Context for Claude Code
 
 Project context for AI coding assistants lives in [AGENTS.md](AGENTS.md), which contains information on:
