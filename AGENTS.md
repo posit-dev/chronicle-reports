@@ -151,7 +151,7 @@ Any code you write should support both local and `s3://` paths.
 Use **sample data** to explore without access to a real Chronicle deployment:
 
 ```r
-sample_path <- chronicle_sample_data()   # temp dir, ~30 days, cached per session
+sample_path <- chronicle_sample_data()   # temp dir, ~6 months, cached per session
 ```
 
 ### Data Access API
