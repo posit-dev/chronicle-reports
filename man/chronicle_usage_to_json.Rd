@@ -24,6 +24,9 @@ exposing anything beyond the product id.
 \details{
 The file has everything needed to rebuild the usage report. Read it back
 with \code{\link[=chronicle_usage_from_json]{chronicle_usage_from_json()}}.
+
+The file records the program that wrote it in a top-level \code{generator}
+field, with its \code{name} and \code{version}. The reader ignores this field.
 }
 \examples{
 \dontrun{

@@ -11,6 +11,9 @@ USAGE_EXPORT_SCHEMA_VERSION <- 1L
 #' The file has everything needed to rebuild the usage report. Read it back
 #' with [chronicle_usage_from_json()].
 #'
+#' The file records the program that wrote it in a top-level `generator`
+#' field, with its `name` and `version`. The reader ignores this field.
+#'
 #' @param tables The list returned by [chronicle_usage_data()].
 #' @param path File to write.
 #'
@@ -32,6 +35,10 @@ chronicle_usage_to_json <- function(tables, path) {
 
   export <- list(
     schema_version = USAGE_EXPORT_SCHEMA_VERSION,
+    generator = list(
+      name = "chronicle.reports",
+      version = as.character(utils::packageVersion("chronicle.reports"))
+    ),
     generated_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
     # The date the last month is counted up to, so a later reader can tell
     # whether that month was still in progress

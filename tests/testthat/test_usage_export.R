@@ -107,3 +107,29 @@ test_that("an export from before a column existed loads with defaults", {
   expect_true(all(restored$sessions$product_id == "(unspecified)"))
   expect_equal(restored$active_users, tables$active_users)
 })
+
+test_that("export names the program and version that wrote it", {
+  tables <- fixture_tables()
+  file <- withr::local_tempfile(fileext = ".json")
+  chronicle_usage_to_json(tables, file)
+
+  parsed <- jsonlite::fromJSON(file, simplifyVector = FALSE)
+  expect_equal(parsed$generator$name, "chronicle.reports")
+  expect_equal(
+    parsed$generator$version,
+    as.character(utils::packageVersion("chronicle.reports"))
+  )
+  expect_equal(parsed$schema_version, 1L)
+})
+
+test_that("importing ignores top-level fields it does not know", {
+  tables <- fixture_tables()
+  file <- withr::local_tempfile(fileext = ".json")
+  chronicle_usage_to_json(tables, file)
+  parsed <- jsonlite::fromJSON(file, simplifyVector = FALSE)
+  parsed$generator <- list(name = "posit-chronicle-usage", version = "9.9.9")
+  parsed$something_new <- "x"
+  jsonlite::write_json(parsed, file, auto_unbox = TRUE, null = "null")
+
+  expect_equal(chronicle_usage_from_json(file), tables)
+})
