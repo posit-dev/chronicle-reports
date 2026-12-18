@@ -3,7 +3,8 @@
 -- Hosts send a heartbeat roughly every 5 minutes. Time is cut into 5-minute
 -- UTC windows, numbered floor(epoch / 300), 288 to a day. A host runs in the
 -- window of its heartbeat and the next one, so a single late heartbeat does not
--- read as an outage. Rows with an empty or NULL host_name are ignored.
+-- read as an outage. Rows with an empty or NULL host_name, or a NULL
+-- timestamp, are ignored.
 --
 -- Heartbeats are read from the day before the window, so the first window has
 -- its predecessor, through as_of. Each product_id is counted from its first
@@ -29,6 +30,7 @@ beats AS (
   WHERE
     hb."date" BETWEEN w.first_month - 1 AND w.as_of
     AND COALESCE(hb.host_name, '') <> ''
+    AND hb."timestamp" IS NOT NULL
 ),
 bounds AS (
   SELECT product, product_id, min(slot) AS first_slot, max(slot) AS last_slot

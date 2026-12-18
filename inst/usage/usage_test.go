@@ -75,8 +75,8 @@ func TestGoldenCases(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cases) < 18 {
-		t.Fatalf("got %d cases, want at least 18", len(cases))
+	if len(cases) < 19 {
+		t.Fatalf("got %d cases, want at least 19", len(cases))
 	}
 	m, err := LoadManifest()
 	if err != nil {
