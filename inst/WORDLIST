@@ -17,6 +17,7 @@ dev
 devtools
 dplyr
 DT
+DuckDB
 env
 Filesystem
 filesystem
