@@ -59,6 +59,7 @@ repos:
           \.claude/.*|
           \.github/workflows/.*|
           data/.*|
+          inst/usage/.*|
           )$
     -   id: readme-rmd-rendered
     -   id: parsable-R
@@ -66,7 +67,7 @@ repos:
     -   id: no-print-statement
     -   id: no-debug-statement
     -   id: deps-in-desc
-        exclude: '(.*/|)manifests\.R$'
+        exclude: '(.*/|)manifests\.R$|^data-raw/.*'
     -   id: pkgdown
 -   repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
