@@ -4,9 +4,9 @@ name: Usage Go module
 on:
   push:
     branches: [main, dev]
-    paths: ["inst/usage/**"]
+    paths: ["inst/usage/**", ".github/workflows/usage-go-module.yml"]
   pull_request:
-    paths: ["inst/usage/**"]
+    paths: ["inst/usage/**", ".github/workflows/usage-go-module.yml"]
 
 permissions:
   contents: read
