@@ -152,7 +152,9 @@ notify_missing_dataset <- function(metric) {
         "Connect, that at least 30 hours have passed since collection ",
         "began, and that the data path ('",
         base_path,
-        "') is correct."
+        "') is correct. If Chronicle stores its data somewhere else, set the ",
+        "CHRONICLE_BASE_PATH environment variable for this content to that ",
+        "location: a directory, or an S3 path such as 's3://bucket/prefix'."
       )
     ),
     duration = NULL,

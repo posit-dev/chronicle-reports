@@ -917,3 +917,31 @@ test_that("Workbench: daily user lookup names every session user", {
   )
   expect_false(any(session_guids %in% by_uid$user_guid))
 })
+
+# ============================================================
+# Missing-data notice
+# ============================================================
+
+test_that("missing-data notice says how to set the data location", {
+  notices <- list()
+  local_mocked_bindings(
+    showNotification = function(ui, ...) {
+      notices[[length(notices) + 1]] <<- as.character(ui)
+    },
+    .package = "shiny"
+  )
+
+  for (app in c("connect", "workbench")) {
+    notices <- list()
+    env <- source_app_env(app, "/no/such/chronicle")
+    shiny::withReactiveDomain(
+      shiny::MockShinySession$new(),
+      env$notify_missing_dataset("fake/metric")
+    )
+
+    expect_length(notices, 1)
+    expect_match(notices[[1]], "/no/such/chronicle", fixed = TRUE, info = app)
+    expect_match(notices[[1]], "CHRONICLE_BASE_PATH", fixed = TRUE, info = app)
+    expect_match(notices[[1]], "s3://", fixed = TRUE, info = app)
+  }
+})
