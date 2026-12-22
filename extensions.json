@@ -16,7 +16,7 @@
     {
       "name": "connect",
       "title": "Chronicle Connect Dashboard",
-      "description": "Track how your organization uses Posit Connect: licensed users, daily active users, publishers, content, and activity trends over time, from data collected by Posit Chronicle.",
+      "description": "Track how your organization uses Posit Connect: licensed users, daily active users, publishers, content, and activity trends over time, from data collected by Posit Chronicle. If Chronicle doesn't store its data in /var/lib/posit-chronicle/data, set the CHRONICLE_BASE_PATH environment variable after adding this dashboard.",
       "homepage": "https://github.com/posit-dev/chronicle-reports/tree/main/inst/apps/connect",
       "latestVersion": {
         "version": "1.1.0",
@@ -85,7 +85,7 @@
     {
       "name": "workbench",
       "title": "Chronicle Workbench Dashboard",
-      "description": "Track how your organization uses Posit Workbench: licensed users, daily active users, sessions, and admin activity over time, from data collected by Posit Chronicle. If you don't run Workbench, this dashboard will have no data.",
+      "description": "Track how your organization uses Posit Workbench: licensed users, daily active users, sessions, and admin activity over time, from data collected by Posit Chronicle. If you don't run Workbench, this dashboard will have no data. If Chronicle doesn't store its data in /var/lib/posit-chronicle/data, set the CHRONICLE_BASE_PATH environment variable after adding this dashboard.",
       "homepage": "https://github.com/posit-dev/chronicle-reports/tree/main/inst/apps/workbench",
       "latestVersion": {
         "version": "1.1.0",

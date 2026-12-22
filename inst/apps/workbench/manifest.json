@@ -2,7 +2,7 @@
   "extension": {
     "name": "workbench",
     "title": "Chronicle Workbench Dashboard",
-    "description": "Track how your organization uses Posit Workbench: licensed users, daily active users, sessions, and admin activity over time, from data collected by Posit Chronicle. If you don't run Workbench, this dashboard will have no data.",
+    "description": "Track how your organization uses Posit Workbench: licensed users, daily active users, sessions, and admin activity over time, from data collected by Posit Chronicle. If you don't run Workbench, this dashboard will have no data. If Chronicle doesn't store its data in /var/lib/posit-chronicle/data, set the CHRONICLE_BASE_PATH environment variable after adding this dashboard.",
     "homepage": "https://github.com/posit-dev/chronicle-reports/tree/main/inst/apps/workbench",
     "category": "chronicle-reports",
     "tags": [

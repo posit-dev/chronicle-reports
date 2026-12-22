@@ -125,42 +125,118 @@ daily_user_lookup <- function(metric, base_path, id_col) {
   )
 }
 
-# Show a popup warning when a curated dataset directory does not exist yet,
-# so users get actionable guidance. All missing datasets share one persistent
-# notification -- re-shown with the same id, it updates in place with the
-# growing list rather than stacking a popup per dataset.
-notify_missing_dataset <- function(metric) {
+# Return the path that stops this process from reading the dataset at `path`,
+# or NULL when permissions are not the problem. S3 paths always return NULL.
+unreadable_data_path <- function(path) {
+  if (startsWith(path, "s3://")) {
+    return(NULL)
+  }
+
+  # A dataset inside a directory that the process cannot open looks like it
+  # does not exist. Execute permission on the closest visible parent is enough
+  # to tell that the dataset really is missing.
+  if (!file.exists(path)) {
+    while (!file.exists(path) && dirname(path) != path) {
+      path <- dirname(path)
+    }
+    return(if (file.access(path, mode = 1) == 0) NULL else path)
+  }
+
+  # Directories need read and execute permission, and files only need read.
+  contents <- c(
+    path,
+    list.files(path, full.names = TRUE, recursive = TRUE, include.dirs = TRUE)
+  )
+  readable <- file.access(contents, mode = 4) == 0 &
+    (!dir.exists(contents) | file.access(contents, mode = 1) == 0)
+  if (all(readable)) NULL else contents[!readable][[1]]
+}
+
+# Show a popup warning that covers every dataset with the same problem. The
+# datasets share one persistent notification per `id` -- re-shown with the same
+# id, it updates in place with the growing list rather than stacking a popup
+# per dataset. `make_text` receives the quoted dataset names, and the quoted
+# `path` of each dataset without duplicates.
+show_dataset_notice <- function(metric, path, id, make_text) {
   session <- shiny::getDefaultReactiveDomain()
-  if (is.null(session)) {
+  if (is.null(session) || metric %in% names(session$userData[[id]])) {
     return(invisible(NULL))
   }
-  missing <- session$userData$missing_datasets
-  if (metric %in% missing) {
-    return(invisible(NULL))
-  }
-  missing <- c(missing, metric)
-  session$userData$missing_datasets <- missing
+  session$userData[[id]] <- c(
+    session$userData[[id]],
+    stats::setNames(path, metric)
+  )
+  shown <- session$userData[[id]]
+  datasets <- paste0("'", names(shown), "'", collapse = ", ")
+  paths <- paste0("'", unique(shown), "'", collapse = ", ")
   shiny::showNotification(
     # overflow-wrap lets long unbroken data paths wrap instead of
     # overflowing the notification
-    shiny::div(
-      style = "overflow-wrap: anywhere;",
-      paste0(
-        "No curated data found for: ",
-        paste0("'", missing, "'", collapse = ", "),
-        ". Confirm that Chronicle data collection is enabled for Posit ",
-        "Connect, that at least 30 hours have passed since collection ",
-        "began, and that the data path ('",
-        base_path,
-        "') is correct."
-      )
-    ),
+    shiny::div(style = "overflow-wrap: anywhere;", make_text(datasets, paths)),
     duration = NULL,
-    id = "chronicle-missing-datasets",
+    id = id,
     type = "warning",
     session = session
   )
   invisible(NULL)
+}
+
+# When permissions stop this process from reading a curated dataset, show a
+# notice that says how to grant access. Returns TRUE in that case, or FALSE when
+# permissions are not the problem.
+notify_unreadable_dataset <- function(metric) {
+  blocked <- unreadable_data_path(
+    file.path(base_path, "curated", "v2", metric)
+  )
+  if (is.null(blocked)) {
+    return(invisible(FALSE))
+  }
+  show_dataset_notice(
+    metric,
+    blocked,
+    "chronicle-unreadable-datasets",
+    function(datasets, paths) {
+      paste0(
+        "Cannot read the Chronicle data for: ",
+        datasets,
+        ". This content runs as the Unix account '",
+        Sys.info()[["effective_user"]],
+        "', which does not have permission to read ",
+        paths,
+        ". By default, only members of the 'posit-chronicle' group can read ",
+        "Chronicle data. Ask a Posit Connect administrator to run this ",
+        "content as an account in that group. See ",
+        "https://docs.posit.co/connect/admin/chronicle/#content-access"
+      )
+    }
+  )
+  invisible(TRUE)
+}
+
+# Show a notice when a curated dataset directory does not exist yet, or when it
+# looks missing because this process does not have permission to see it.
+notify_missing_dataset <- function(metric) {
+  if (notify_unreadable_dataset(metric)) {
+    return(invisible(NULL))
+  }
+  show_dataset_notice(
+    metric,
+    base_path,
+    "chronicle-missing-datasets",
+    function(datasets, paths) {
+      paste0(
+        "No curated data found for: ",
+        datasets,
+        ". Confirm that Chronicle data collection is enabled for Posit ",
+        "Connect, that at least 30 hours have passed since collection ",
+        "began, and that the data path (",
+        paths,
+        ") is correct. If Chronicle stores its data somewhere else, set the ",
+        "CHRONICLE_BASE_PATH environment variable for this content to that ",
+        "location: a directory, or an S3 path such as 's3://bucket/prefix'."
+      )
+    }
+  )
 }
 
 # Brand colors
@@ -2160,6 +2236,7 @@ server <- function(input, output, session) {
       },
       error = function(e) {
         message("Error loading user totals: ", e$message)
+        notify_unreadable_dataset("connect/user_totals")
         NULL
       }
     )
@@ -2199,6 +2276,7 @@ server <- function(input, output, session) {
       },
       error = function(e) {
         message("Error loading user list: ", e$message)
+        notify_unreadable_dataset("connect/user_list")
         NULL
       }
     )
@@ -2254,6 +2332,7 @@ server <- function(input, output, session) {
       },
       error = function(e) {
         message("Error loading content totals: ", e$message)
+        notify_unreadable_dataset("connect/content_totals")
         NULL
       }
     )
@@ -2290,6 +2369,7 @@ server <- function(input, output, session) {
       },
       error = function(e) {
         message("Error loading content list: ", e$message)
+        notify_unreadable_dataset("connect/content_list")
         NULL
       }
     )
@@ -2329,6 +2409,7 @@ server <- function(input, output, session) {
       },
       error = function(e) {
         message("Error loading content hits: ", e$message)
+        notify_unreadable_dataset("connect/content_hits_totals_by_user")
         NULL
       }
     )

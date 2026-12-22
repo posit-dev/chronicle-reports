@@ -917,3 +917,317 @@ test_that("Workbench: daily user lookup names every session user", {
   )
   expect_false(any(session_guids %in% by_uid$user_guid))
 })
+
+# ============================================================
+# Missing-data notice
+# ============================================================
+
+test_that("missing-data notice says how to set the data location", {
+  notices <- list()
+  local_mocked_bindings(
+    showNotification = function(ui, ...) {
+      notices[[length(notices) + 1]] <<- as.character(ui)
+    },
+    .package = "shiny"
+  )
+
+  for (app in c("connect", "workbench")) {
+    notices <- list()
+    env <- source_app_env(app, "/no/such/chronicle")
+    shiny::withReactiveDomain(
+      shiny::MockShinySession$new(),
+      env$notify_missing_dataset("fake/metric")
+    )
+
+    expect_length(notices, 1)
+    expect_match(notices[[1]], "/no/such/chronicle", fixed = TRUE, info = app)
+    expect_match(notices[[1]], "CHRONICLE_BASE_PATH", fixed = TRUE, info = app)
+    expect_match(notices[[1]], "s3://", fixed = TRUE, info = app)
+  }
+})
+
+test_that("missing-data notice explains data the content cannot read", {
+  skip_on_os("windows")
+  skip_if(Sys.info()[["effective_user"]] == "root", "root can read any file")
+
+  # Chronicle's default permissions let any account list the top directory,
+  # but not the directories inside it.
+  base <- withr::local_tempdir()
+  curated <- file.path(base, "curated")
+  dir.create(file.path(curated, "v2", "fake", "metric"), recursive = TRUE)
+  Sys.chmod(curated, "0000")
+  withr::defer(Sys.chmod(curated, "0700"))
+
+  notices <- list()
+  local_mocked_bindings(
+    showNotification = function(ui, ...) {
+      notices[[length(notices) + 1]] <<- as.character(ui)
+    },
+    .package = "shiny"
+  )
+
+  for (app in c("connect", "workbench")) {
+    notices <- list()
+    env <- source_app_env(app, base)
+    shiny::withReactiveDomain(
+      shiny::MockShinySession$new(),
+      env$notify_missing_dataset("fake/metric")
+    )
+
+    expect_length(notices, 1)
+    expect_match(notices[[1]], curated, fixed = TRUE, info = app)
+    expect_match(notices[[1]], "permission", fixed = TRUE, info = app)
+    expect_match(notices[[1]], "posit-chronicle", fixed = TRUE, info = app)
+    expect_no_match(notices[[1]], "CHRONICLE_BASE_PATH", fixed = TRUE)
+  }
+})
+
+test_that("unreadable_data_path() only reports permission problems", {
+  base <- withr::local_tempdir()
+  dir.create(file.path(base, "readable", "date=2026-01-01"), recursive = TRUE)
+  for (app in c("connect", "workbench")) {
+    env <- source_app_env(app, base)
+    expect_null(env$unreadable_data_path(file.path(base, "a", "b")))
+    expect_null(env$unreadable_data_path(file.path(base, "readable")))
+    expect_null(env$unreadable_data_path("/no/such/chronicle/curated"))
+    expect_null(env$unreadable_data_path("s3://bucket/prefix/curated"))
+  }
+})
+
+# Run code while a file or directory has the given permissions.
+with_mode <- function(path, mode, code) {
+  original <- file.mode(path)
+  Sys.chmod(path, mode)
+  on.exit(Sys.chmod(path, original))
+  force(code)
+}
+
+test_that("unreadable_data_path() finds what blocks access to a dataset", {
+  skip_on_os("windows")
+  skip_if(Sys.info()[["effective_user"]] == "root", "root can read any file")
+
+  dataset <- file.path(withr::local_tempdir(), "metric")
+  partition <- file.path(dataset, "date=2026-01-01")
+  dir.create(partition, recursive = TRUE)
+  data_file <- file.path(partition, "a.parquet")
+  file.create(data_file)
+
+  for (app in c("connect", "workbench")) {
+    env <- source_app_env(app, dirname(dataset))
+    for (path in c(dataset, partition, data_file)) {
+      with_mode(path, "0000", {
+        expect_equal(env$unreadable_data_path(dataset), path, info = app)
+      })
+    }
+
+    # Execute permission alone is enough to know that a child does not exist,
+    # but not to list the directory.
+    with_mode(dataset, "0100", {
+      expect_null(env$unreadable_data_path(file.path(dataset, "typo")))
+      expect_equal(env$unreadable_data_path(dataset), dataset, info = app)
+    })
+  }
+})
+
+test_that("every loader explains a dataset that it cannot read", {
+  skip_on_os("windows")
+  skip_if(Sys.info()[["effective_user"]] == "root", "root can read any file")
+
+  notices <- list()
+  local_mocked_bindings(
+    showNotification = function(ui, ..., id = NULL) {
+      notices[[id]] <<- as.character(ui)
+    },
+    .package = "shiny"
+  )
+
+  metrics <- list(
+    connect = c(
+      "user_totals",
+      "user_list",
+      "content_totals",
+      "content_list",
+      "content_hits_totals_by_user"
+    ),
+    workbench = c(
+      "user_totals",
+      "user_list",
+      "session_start_totals",
+      "session_start_totals_by_user",
+      "session_duration"
+    )
+  )
+  for (app in names(metrics)) {
+    base <- withr::local_tempdir()
+    datasets <- file.path(base, "curated", "v2", app, metrics[[app]])
+    for (dataset in datasets) {
+      dir.create(dataset, recursive = TRUE)
+    }
+    notices <- list()
+    env <- source_app_env(app, base)
+
+    Sys.chmod(datasets, "0000")
+    # Visiting every tab runs every loader.
+    tabs <- if (app == "connect") {
+      c(
+        "users_overview",
+        "users_list",
+        "content_overview",
+        "content_list",
+        "content_hits_overview",
+        "content_hits_by_user"
+      )
+    } else {
+      c(
+        "users_overview",
+        "user_list",
+        "sessions_overview",
+        "sessions_duration",
+        "sessions_by_user",
+        "sessions_user_detail"
+      )
+    }
+    suppressMessages(suppressWarnings(
+      shiny::testServer(env$server, {
+        for (tab in tabs) {
+          session$setInputs(main_nav = tab)
+        }
+        loaders <- if (app == "connect") {
+          list(
+            all_user_totals,
+            all_user_list,
+            all_content_totals,
+            all_content_list,
+            all_content_hits_by_user
+          )
+        } else {
+          list(user_list_data, sessions_data, duration_data)
+        }
+        for (loader in loaders) {
+          expect_null(loader())
+        }
+      })
+    ))
+    Sys.chmod(datasets, "0755")
+
+    expect_named(notices, "chronicle-unreadable-datasets", info = app)
+    for (metric in metrics[[app]]) {
+      expect_match(
+        notices[["chronicle-unreadable-datasets"]],
+        paste0("'", app, "/", metric, "'"),
+        fixed = TRUE,
+        info = app
+      )
+    }
+  }
+})
+
+test_that("errors unrelated to permissions show no permission notice", {
+  notices <- 0
+  local_mocked_bindings(
+    showNotification = function(...) notices <<- notices + 1,
+    .package = "shiny"
+  )
+  base <- withr::local_tempdir()
+  for (app in c("connect", "workbench")) {
+    dataset <- file.path(base, "curated", "v2", app, "user_totals")
+    dir.create(dataset, recursive = TRUE)
+    writeLines("not parquet", file.path(dataset, "a.parquet"))
+    env <- source_app_env(app, base)
+    shiny::withReactiveDomain(
+      shiny::MockShinySession$new(),
+      expect_false(env$notify_unreadable_dataset(paste0(app, "/user_totals")))
+    )
+  }
+  expect_equal(notices, 0)
+})
+
+test_that("missing and unreadable datasets get separate notices", {
+  skip_on_os("windows")
+  skip_if(Sys.info()[["effective_user"]] == "root", "root can read any file")
+
+  notices <- list()
+  local_mocked_bindings(
+    showNotification = function(ui, ..., id = NULL) {
+      notices[[id]] <<- as.character(ui)
+    },
+    .package = "shiny"
+  )
+  base <- withr::local_tempdir()
+  locked <- file.path(base, "curated", "v2", "fake", "locked")
+  dir.create(locked, recursive = TRUE)
+
+  for (app in c("connect", "workbench")) {
+    notices <- list()
+    env <- source_app_env(app, base)
+    with_mode(locked, "0000", {
+      shiny::withReactiveDomain(shiny::MockShinySession$new(), {
+        env$notify_missing_dataset("fake/missing")
+        env$notify_unreadable_dataset("fake/locked")
+      })
+    })
+
+    expect_length(notices, 2)
+    missing <- notices[["chronicle-missing-datasets"]]
+    unreadable <- notices[["chronicle-unreadable-datasets"]]
+    expect_match(missing, "fake/missing", fixed = TRUE, info = app)
+    expect_no_match(missing, "fake/locked", fixed = TRUE)
+    expect_match(unreadable, "fake/locked", fixed = TRUE, info = app)
+    expect_no_match(unreadable, "fake/missing", fixed = TRUE)
+  }
+})
+
+test_that("collecting unreadable session durations shows the notice", {
+  notified <- character()
+  env <- source_app_env("workbench", withr::local_tempdir())
+  env$notify_unreadable_dataset <- function(metric) {
+    notified <<- c(notified, metric)
+  }
+  local_mocked_bindings(
+    collect = function(...) stop("IOError"),
+    .package = "dplyr"
+  )
+  expect_null(suppressMessages(env$collect_or_null(data.frame(), "test")))
+  expect_equal(notified, "workbench/session_duration")
+})
+
+test_that("the permission notice lists each blocked path once", {
+  skip_on_os("windows")
+  skip_if(Sys.info()[["effective_user"]] == "root", "root can read any file")
+
+  notices <- list()
+  local_mocked_bindings(
+    showNotification = function(ui, ..., id = NULL) {
+      notices[[id]] <<- as.character(ui)
+    },
+    .package = "shiny"
+  )
+  base <- withr::local_tempdir()
+  parent <- file.path(base, "curated", "v2", "fake")
+  datasets <- file.path(parent, c("one", "two"))
+  for (dataset in datasets) {
+    dir.create(dataset, recursive = TRUE)
+  }
+  count_path <- function(path) {
+    text <- notices[["chronicle-unreadable-datasets"]]
+    matches <- gregexpr(paste0("'", path, "'"), text, fixed = TRUE)
+    lengths(regmatches(text, matches))
+  }
+
+  for (app in c("connect", "workbench")) {
+    env <- source_app_env(app, base)
+    notify_both <- function() {
+      shiny::withReactiveDomain(shiny::MockShinySession$new(), {
+        env$notify_unreadable_dataset("fake/one")
+        env$notify_unreadable_dataset("fake/two")
+      })
+    }
+
+    with_mode(datasets, "0000", notify_both())
+    expect_equal(count_path(datasets[[1]]), 1, info = app)
+    expect_equal(count_path(datasets[[2]]), 1, info = app)
+
+    with_mode(parent, "0000", notify_both())
+    expect_equal(count_path(parent), 1, info = app)
+  }
+})
