@@ -1190,3 +1190,44 @@ test_that("collecting unreadable session durations shows the notice", {
   expect_null(suppressMessages(env$collect_or_null(data.frame(), "test")))
   expect_equal(notified, "workbench/session_duration")
 })
+
+test_that("the permission notice lists each blocked path once", {
+  skip_on_os("windows")
+  skip_if(Sys.info()[["effective_user"]] == "root", "root can read any file")
+
+  notices <- list()
+  local_mocked_bindings(
+    showNotification = function(ui, ..., id = NULL) {
+      notices[[id]] <<- as.character(ui)
+    },
+    .package = "shiny"
+  )
+  base <- withr::local_tempdir()
+  parent <- file.path(base, "curated", "v2", "fake")
+  datasets <- file.path(parent, c("one", "two"))
+  for (dataset in datasets) {
+    dir.create(dataset, recursive = TRUE)
+  }
+  count_path <- function(path) {
+    text <- notices[["chronicle-unreadable-datasets"]]
+    matches <- gregexpr(paste0("'", path, "'"), text, fixed = TRUE)
+    lengths(regmatches(text, matches))
+  }
+
+  for (app in c("connect", "workbench")) {
+    env <- source_app_env(app, base)
+    notify_both <- function() {
+      shiny::withReactiveDomain(shiny::MockShinySession$new(), {
+        env$notify_unreadable_dataset("fake/one")
+        env$notify_unreadable_dataset("fake/two")
+      })
+    }
+
+    with_mode(datasets, "0000", notify_both())
+    expect_equal(count_path(datasets[[1]]), 1, info = app)
+    expect_equal(count_path(datasets[[2]]), 1, info = app)
+
+    with_mode(parent, "0000", notify_both())
+    expect_equal(count_path(parent), 1, info = app)
+  }
+})

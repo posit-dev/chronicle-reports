@@ -155,18 +155,24 @@ unreadable_data_path <- function(path) {
 # Show a popup warning that covers every dataset with the same problem. The
 # datasets share one persistent notification per `id` -- re-shown with the same
 # id, it updates in place with the growing list rather than stacking a popup
-# per dataset. `make_text` receives the quoted dataset names.
-show_dataset_notice <- function(metric, id, make_text) {
+# per dataset. `make_text` receives the quoted dataset names, and the quoted
+# `path` of each dataset without duplicates.
+show_dataset_notice <- function(metric, path, id, make_text) {
   session <- shiny::getDefaultReactiveDomain()
-  if (is.null(session) || metric %in% session$userData[[id]]) {
+  if (is.null(session) || metric %in% names(session$userData[[id]])) {
     return(invisible(NULL))
   }
-  session$userData[[id]] <- c(session$userData[[id]], metric)
-  datasets <- paste0("'", session$userData[[id]], "'", collapse = ", ")
+  session$userData[[id]] <- c(
+    session$userData[[id]],
+    stats::setNames(path, metric)
+  )
+  shown <- session$userData[[id]]
+  datasets <- paste0("'", names(shown), "'", collapse = ", ")
+  paths <- paste0("'", unique(shown), "'", collapse = ", ")
   shiny::showNotification(
     # overflow-wrap lets long unbroken data paths wrap instead of
     # overflowing the notification
-    shiny::div(style = "overflow-wrap: anywhere;", make_text(datasets)),
+    shiny::div(style = "overflow-wrap: anywhere;", make_text(datasets, paths)),
     duration = NULL,
     id = id,
     type = "warning",
@@ -187,16 +193,17 @@ notify_unreadable_dataset <- function(metric) {
   }
   show_dataset_notice(
     metric,
+    blocked,
     "chronicle-unreadable-datasets",
-    function(datasets) {
+    function(datasets, paths) {
       paste0(
         "Cannot read the Chronicle data for: ",
         datasets,
         ". This content runs as the Unix account '",
         Sys.info()[["effective_user"]],
-        "', which does not have permission to read '",
-        blocked,
-        "'. By default, only members of the 'posit-chronicle' group can read ",
+        "', which does not have permission to read ",
+        paths,
+        ". By default, only members of the 'posit-chronicle' group can read ",
         "Chronicle data. Ask a Posit Connect administrator to run this ",
         "content as an account in that group. See ",
         "https://docs.posit.co/connect/admin/chronicle/#content-access"
@@ -214,16 +221,17 @@ notify_missing_dataset <- function(metric) {
   }
   show_dataset_notice(
     metric,
+    base_path,
     "chronicle-missing-datasets",
-    function(datasets) {
+    function(datasets, paths) {
       paste0(
         "No curated data found for: ",
         datasets,
         ". Confirm that Chronicle data collection is enabled for Posit ",
         "Connect, that at least 30 hours have passed since collection ",
-        "began, and that the data path ('",
-        base_path,
-        "') is correct. If Chronicle stores its data somewhere else, set the ",
+        "began, and that the data path (",
+        paths,
+        ") is correct. If Chronicle stores its data somewhere else, set the ",
         "CHRONICLE_BASE_PATH environment variable for this content to that ",
         "location: a directory, or an S3 path such as 's3://bucket/prefix'."
       )
