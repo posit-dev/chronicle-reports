@@ -1,6 +1,7 @@
 # chronicle.reports (development version)
 
 * The Connect and Workbench dashboards now explain how to set `CHRONICLE_BASE_PATH` when they find no data, and their Connect Gallery descriptions mention it for Chronicle data stored outside the default location.
+* The Connect and Workbench dashboards now say when they do not have permission to read the Chronicle data, instead of reporting that no data was found.
 * Extended the `usage` report to include the servers running each day (a min-to-max band and a median per product ID), counted from Chronicle's heartbeats. Each product's servers card only appears when there is heartbeat data for it. This daily server count is included in the downloadable JSON file as well.
 * `chronicle_usage_data()` now returns a `servers` table alongside the monthly summaries.
 * `chronicle_sample_data()` now includes Connect and Workbench heartbeats (with an outage, a brief extra server and a churn day) for the servers chart.

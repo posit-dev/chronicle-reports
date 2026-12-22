@@ -125,8 +125,23 @@ daily_user_lookup <- function(metric, base_path, id_col) {
   )
 }
 
-# Show a popup warning when a curated dataset directory does not exist yet,
-# so users get actionable guidance. All missing datasets share one persistent
+# Return the path that blocks access when this process lacks permission to
+# read `path`, or NULL when permissions are not the problem. A dataset inside a
+# directory that the process cannot open looks like it does not exist, so check
+# the closest parent directory that is visible. S3 paths always return NULL.
+unreadable_data_path <- function(path) {
+  if (startsWith(path, "s3://")) {
+    return(NULL)
+  }
+  while (!file.exists(path) && dirname(path) != path) {
+    path <- dirname(path)
+  }
+  # Mode 5 tests for both read (4) and execute (1) permission.
+  if (file.access(path, mode = 5) == 0) NULL else path
+}
+
+# Show a popup warning when a curated dataset directory does not exist yet, or
+# cannot be read, so users get actionable guidance. All missing datasets share one persistent
 # notification -- re-shown with the same id, it updates in place with the
 # growing list rather than stacking a popup per dataset.
 notify_missing_dataset <- function(metric) {
@@ -140,23 +155,40 @@ notify_missing_dataset <- function(metric) {
   }
   missing <- c(missing, metric)
   session$userData$missing_datasets <- missing
+  datasets <- paste0("'", missing, "'", collapse = ", ")
+  blocked <- unreadable_data_path(
+    file.path(base_path, "curated", "v2", metric)
+  )
+  text <- if (is.null(blocked)) {
+    paste0(
+      "No curated data found for: ",
+      datasets,
+      ". Confirm that Chronicle data collection is enabled for Posit ",
+      "Workbench, that at least 30 hours have passed since collection ",
+      "began, and that the data path ('",
+      base_path,
+      "') is correct. If Chronicle stores its data somewhere else, set the ",
+      "CHRONICLE_BASE_PATH environment variable for this content to that ",
+      "location: a directory, or an S3 path such as 's3://bucket/prefix'."
+    )
+  } else {
+    paste0(
+      "Cannot read the Chronicle data for: ",
+      datasets,
+      ". This content runs as the Unix account '",
+      Sys.info()[["effective_user"]],
+      "', which does not have permission to read '",
+      blocked,
+      "'. By default, only members of the 'posit-chronicle' group can read ",
+      "Chronicle data. Ask a Posit Connect administrator to run this content ",
+      "as an account in that group. See ",
+      "https://docs.posit.co/connect/admin/chronicle/#content-access"
+    )
+  }
   shiny::showNotification(
     # overflow-wrap lets long unbroken data paths wrap instead of
     # overflowing the notification
-    shiny::div(
-      style = "overflow-wrap: anywhere;",
-      paste0(
-        "No curated data found for: ",
-        paste0("'", missing, "'", collapse = ", "),
-        ". Confirm that Chronicle data collection is enabled for Posit ",
-        "Workbench, that at least 30 hours have passed since collection ",
-        "began, and that the data path ('",
-        base_path,
-        "') is correct. If Chronicle stores its data somewhere else, set the ",
-        "CHRONICLE_BASE_PATH environment variable for this content to that ",
-        "location: a directory, or an S3 path such as 's3://bucket/prefix'."
-      )
-    ),
+    shiny::div(style = "overflow-wrap: anywhere;", text),
     duration = NULL,
     id = "chronicle-missing-datasets",
     type = "warning",

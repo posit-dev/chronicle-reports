@@ -945,3 +945,49 @@ test_that("missing-data notice says how to set the data location", {
     expect_match(notices[[1]], "s3://", fixed = TRUE, info = app)
   }
 })
+
+test_that("missing-data notice explains data the content cannot read", {
+  skip_on_os("windows")
+  skip_if(Sys.info()[["effective_user"]] == "root", "root can read any file")
+
+  # Chronicle's default permissions let any account list the top directory,
+  # but not the directories inside it.
+  base <- withr::local_tempdir()
+  curated <- file.path(base, "curated")
+  dir.create(file.path(curated, "v2", "fake", "metric"), recursive = TRUE)
+  Sys.chmod(curated, "0000")
+  withr::defer(Sys.chmod(curated, "0700"))
+
+  notices <- list()
+  local_mocked_bindings(
+    showNotification = function(ui, ...) {
+      notices[[length(notices) + 1]] <<- as.character(ui)
+    },
+    .package = "shiny"
+  )
+
+  for (app in c("connect", "workbench")) {
+    notices <- list()
+    env <- source_app_env(app, base)
+    shiny::withReactiveDomain(
+      shiny::MockShinySession$new(),
+      env$notify_missing_dataset("fake/metric")
+    )
+
+    expect_length(notices, 1)
+    expect_match(notices[[1]], curated, fixed = TRUE, info = app)
+    expect_match(notices[[1]], "permission", fixed = TRUE, info = app)
+    expect_match(notices[[1]], "posit-chronicle", fixed = TRUE, info = app)
+    expect_no_match(notices[[1]], "CHRONICLE_BASE_PATH", fixed = TRUE)
+  }
+})
+
+test_that("unreadable_data_path() only reports permission problems", {
+  base <- withr::local_tempdir()
+  for (app in c("connect", "workbench")) {
+    env <- source_app_env(app, base)
+    expect_null(env$unreadable_data_path(file.path(base, "a", "b")))
+    expect_null(env$unreadable_data_path("/no/such/chronicle/curated"))
+    expect_null(env$unreadable_data_path("s3://bucket/prefix/curated"))
+  }
+})
