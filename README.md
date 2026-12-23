@@ -1,49 +1,90 @@
 # Chronicle Reports
 
-> [!NOTE]
-> For data collected by Chronicle `v2026.1.0` or earlier, use `v0.2.2` of these reports.
-> To install using pak: `pak::pak("posit-dev/chronicle-reports@v0.2.2")`.
-
 Chronicle Reports is an R package that provides pre-built Shiny dashboards and data access tools for analyzing usage data from Posit Chronicle. Chronicle helps organizations understand their use of Posit Connect and Posit Workbench through comprehensive metrics on users, content, and activity patterns. See the [Chronicle announcement](https://posit.co/blog/chronicle-product-announcement-aug-2025/) for more details.
 
 This package serves two primary use cases:
-- **For IT admins**: Deploy pre-built dashboards to Posit Connect with minimal configuration
+- **For IT admins**: Get a [usage report](#quick-start-usage-report) in a few commands, or [publish the dashboards](#publishing-to-posit-connect) to Posit Connect
 - **For power users**: Access Chronicle data programmatically to build custom analyses and reports
 
-## Quick Start
+## Quick start: usage report
 
-Install the package and explore using sample data:
+The usage report shows monthly active users, content hits, content deployments, and sessions for the last 12 months. To see it with your own data, you need:
+
+- Data from the Chronicle in Posit Connect or Posit Workbench 2026.06.0 or later. There is no usage report for older data, but an [older version of this package](#data-from-older-versions-of-chronicle) has dashboards for it.
+- R 4.2 or later.
+
+### 1. Install the package
 
 ```r
-# Install from GitHub
+install.packages("pak")
 pak::pak("posit-dev/chronicle-reports")
-
-# Get sample data path
-sample_path <- chronicle.reports::chronicle_sample_data()
-
-# Run the Connect dashboard
-# Run the Connect dashboard
-chronicle.reports::chronicle_run_app("connect", base_path = sample_path)
-
-# Run the Workbench dashboard
-chronicle.reports::chronicle_run_app("workbench", base_path = sample_path)
-
-# Run the Posit Usage Report
-chronicle.reports::chronicle_run_app("usage", base_path = sample_path)
 ```
+
+### 2. Find your data
+
+| Where the data is | `base_path` |
+|---|---|
+| Amazon S3 | `s3://bucket/prefix` |
+| Connect server | `/var/lib/posit-chronicle/data` by default |
+| Workbench server | `/var/lib/rstudio-server/shared-storage/chronicle` by default |
+
+The report covers only the products whose data is under `base_path`.
+
+### 3. Get the report
+
+Try to [open the report](#open-the-report) first, wherever the data is. If you cannot access the data from an R session with a browser, [export the data, then open the report](#export-the-data-then-open-the-report).
+
+#### Open the report
+
+Use the `base_path` from step 2. For data in S3, the R session also needs AWS credentials that can list and read the bucket.
+
+```r
+chronicle.reports::chronicle_run_app("usage", base_path = "/path/to/chronicle/data")
+```
+
+To save the numbers behind the charts, click **Download data (JSON)** in the report.
+
+#### Export the data, then open the report
+
+In an R session that can access the data, such as one on the server that stores it, write the data to a file:
+
+```r
+chronicle.reports::chronicle_usage_export(
+  "chronicle-usage.json",
+  base_path = "/path/to/chronicle/data"
+)
+```
+
+The file has only totals for each product ID, with no user, content, or host identifiers. Copy it to your computer, [install the package](#1-install-the-package) there, and open the report from the folder that has the file:
+
+```r
+Sys.setenv(CHRONICLE_USAGE_FILE = normalizePath("chronicle-usage.json"))
+chronicle.reports::chronicle_run_app("usage")
+```
+
+The usage report ignores `base_path` while `CHRONICLE_USAGE_FILE` is set. To go back to Chronicle data in the same R session, run `Sys.unsetenv("CHRONICLE_USAGE_FILE")`.
+
+### If the report is empty
+
+The report is empty, and the export stops with an error, when no usage data is found. Check that:
+
+- `base_path` is correct.
+- Your account can read the files. If it cannot, [export the data](#export-the-data-then-open-the-report) with an account that can.
+- Chronicle has been collecting data for at least 30 hours.
+- The data comes from Connect or Workbench 2026.06.0 or later.
+
+If S3 denies access, you see an AWS error instead. Check the credentials and the bucket permissions.
 
 ## Installation
 
-### From GitHub
-
-Install the stable release from the main branch:
+The package requires R 4.2.0 or later. Install the stable release from the main branch:
 
 ```r
 # install.packages("pak")
 pak::pak("posit-dev/chronicle-reports")
 ```
 
-For contributors, the development version is available:
+### Development version
 
 > [!IMPORTANT]
 > The `dev` branch may contain unstable or experimental features. Use at your own risk.
@@ -52,11 +93,9 @@ For contributors, the development version is available:
 pak::pak("posit-dev/chronicle-reports@dev")
 ```
 
-### Prerequisites
+### Posit Package Manager (optional)
 
-**R Version**: Requires R >= 4.2.0.
-
-**Package Manager (optional)**: If using Posit Package Manager, [obtain an appropriate URL](https://docs.posit.co/rspm/user/get-repo-url.html) and [configure your R environment](https://docs.posit.co/rspm/user/configure-r.html) for optimized package installation:
+If you use Posit Package Manager, [obtain an appropriate URL](https://docs.posit.co/rspm/user/get-repo-url.html) and [configure your R environment](https://docs.posit.co/rspm/user/configure-r.html) for optimized package installation:
 
 ```r
 # Example configuration (adjust 'noble' to match your Linux distribution)
@@ -69,67 +108,38 @@ options(repos = c(
 ))
 ```
 
+### Data from older versions of Chronicle
+
+For data from Connect or Workbench releases before 2026.06.0, use `v0.2.2` of these reports. That version has the Connect and Workbench dashboards, but no usage report.
+
+```r
+pak::pak("posit-dev/chronicle-reports@v0.2.2")
+```
+
 ## Running Reports
 
-### Basic Usage
-
-
-Discover which apps are available using `chronicle_list_apps()`:
+Run a report with `chronicle_run_app()`. `chronicle_list_apps()` lists the available reports.
 
 ```r
-# With default data path (/var/lib/posit-chronicle/data)
-chronicle.reports::chronicle_list_apps()
+chronicle.reports::chronicle_run_app("connect", base_path = "/path/to/chronicle/data")
 ```
 
-Run any report application using `chronicle_run_app()`:
+These settings control the data that a report reads:
 
-```r
-# With default data path (/var/lib/posit-chronicle/data)
-chronicle.reports::chronicle_run_app("connect")
-```
+| Setting | What it does | Default |
+|---|---|---|
+| `base_path` argument | The location of the Chronicle data: a folder, or an S3 path such as `s3://chronicle-bucket/optional-prefix` | The value of `CHRONICLE_BASE_PATH` |
+| `CHRONICLE_BASE_PATH` environment variable | The same location, so that you do not need to pass `base_path` each time | `/var/lib/posit-chronicle/data` |
+| `CHRONICLE_USAGE_FILE` environment variable | The full path to an [exported JSON file](#export-the-data-then-open-the-report). Only the usage report uses it, and it ignores `base_path` while this is set. | Not set |
+| `CHRONICLE_DATA_WINDOW` environment variable | The number of days of data that the Connect and Workbench dashboards load on startup. A smaller number, such as `90`, loads faster when you have a lot of data. | All available data |
 
-### Data Source Options
-
-#### Custom Filesystem Path
-
-If your Chronicle data is in a non-default location:
-
-```r
-chronicle.reports::chronicle_run_app(
-  "connect",
-  base_path = "/path/to/chronicle/data"
-)
-```
-
-#### S3 Storage
-
-For Chronicle data stored in S3:
-
-```r
-chronicle.reports::chronicle_run_app(
-  "connect",
-  base_path = "s3://chronicle-bucket/optional-prefix"
-)
-```
-
-#### Environment Variables
-
-Set `CHRONICLE_BASE_PATH` to avoid the need to pass in the path every time:
+Set the environment variables before you run a report:
 
 ```r
 Sys.setenv(CHRONICLE_BASE_PATH = "/path/to/chronicle/data")
-chronicle.reports::chronicle_run_app("connect")
-```
-
-Set `CHRONICLE_DATA_WINDOW` to limit how many days of data the dashboards load on startup. This is useful for improving load times when you have a large amount of historical data:
-
-```r
-# Only load the last 90 days of data on startup
 Sys.setenv(CHRONICLE_DATA_WINDOW = 90)
 chronicle.reports::chronicle_run_app("connect")
 ```
-
-When unset all available data is loaded by default.
 
 ## Available Reports
 
@@ -191,17 +201,18 @@ Run it: `chronicle_run_app("usage")`
 The **Download data (JSON)** button saves a small file of the monthly counts behind the charts. It holds only aggregates keyed by month (or day, for servers) and product ID (plus content type and IDE where charted), with no user, content or host identifiers. The report can be rebuilt from that file alone:
 
 ```r
-# Build the monthly tables from Chronicle data and export them
-tables <- chronicle.reports::chronicle_usage_data("/path/to/chronicle/data")
-chronicle.reports::chronicle_usage_to_json(tables, "chronicle-usage.json")
+# Export the data behind the report, without opening it
+chronicle.reports::chronicle_usage_export(
+  "chronicle-usage.json",
+  base_path = "/path/to/chronicle/data"
+)
 
 # Rebuild the report from an exported file
-Sys.setenv(CHRONICLE_USAGE_FILE = "chronicle-usage.json")
+Sys.setenv(CHRONICLE_USAGE_FILE = normalizePath("chronicle-usage.json"))
 chronicle.reports::chronicle_run_app("usage")
 ```
 
 The current month is still in progress, so it is marked with an asterisk and will usually look lower than a complete month.
-
 
 ## Publishing to Posit Connect
 
@@ -282,8 +293,10 @@ sample_path <- chronicle.reports::chronicle_sample_data()
 # List available metrics
 chronicle.reports::chronicle_list_data(sample_path)
 
-# Run an app with sample data
+# Run each report with sample data
 chronicle.reports::chronicle_run_app("connect", base_path = sample_path)
+chronicle.reports::chronicle_run_app("workbench", base_path = sample_path)
+chronicle.reports::chronicle_run_app("usage", base_path = sample_path)
 
 # Load and explore sample data
 data <- chronicle.reports::chronicle_data("connect/user_totals", sample_path)
