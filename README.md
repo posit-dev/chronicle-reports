@@ -11,7 +11,7 @@ This package serves two primary use cases:
 The usage report shows monthly active users, content hits, content deployments, and sessions for the last 12 months. To see it with your own data, you need:
 
 - Data from the Chronicle in Posit Connect or Posit Workbench 2026.06.0 or later. There is no usage report for older data, but an [older version of this package](#data-from-older-versions-of-chronicle) has dashboards for it.
-- R 4.2 or later, on a machine and with an account that can read the Chronicle data. By default, only [members of a specific group](#if-the-report-is-empty) can read data stored on a server.
+- R 4.2 or later.
 
 ### 1. Install the package
 
@@ -22,35 +22,36 @@ pak::pak("posit-dev/chronicle-reports")
 
 ### 2. Find your data
 
-| Where the data is | `base_path` | What to do |
-|---|---|---|
-| Connect server, default location | `/var/lib/posit-chronicle/data` | [Export the data, then open the report](#export-the-data-then-open-the-report) on your computer |
-| Workbench server, default location | `/var/lib/rstudio-server/shared-storage/chronicle` | [Open the report](#open-the-report) in a Workbench session |
-| Amazon S3 | `s3://bucket/prefix` | [Open the report](#open-the-report) in a Workbench session or on your computer, with AWS credentials that can list and read the bucket |
+| Where the data is | `base_path` |
+|---|---|
+| Amazon S3 | `s3://bucket/prefix` |
+| Connect server | `/var/lib/posit-chronicle/data` by default |
+| Workbench server | `/var/lib/rstudio-server/shared-storage/chronicle` by default |
 
 The report covers only the products whose data is under `base_path`.
 
 ### 3. Get the report
 
+Try to [open the report](#open-the-report) first, wherever the data is. If you cannot access the data from an R session with a browser, [export the data, then open the report](#export-the-data-then-open-the-report).
+
 #### Open the report
 
+Use the `base_path` from step 2. For data in S3, the R session also needs AWS credentials that can list and read the bucket.
+
 ```r
-chronicle.reports::chronicle_run_app(
-  "usage",
-  base_path = "/var/lib/rstudio-server/shared-storage/chronicle"
-)
+chronicle.reports::chronicle_run_app("usage", base_path = "/path/to/chronicle/data")
 ```
 
 To save the numbers behind the charts, click **Download data (JSON)** in the report.
 
 #### Export the data, then open the report
 
-Use this on a server without a browser. On the server, write the data to a file:
+In an R session that can access the data, such as one on the server that stores it, write the data to a file:
 
 ```r
 chronicle.reports::chronicle_usage_export(
   "chronicle-usage.json",
-  base_path = "/var/lib/posit-chronicle/data"
+  base_path = "/path/to/chronicle/data"
 )
 ```
 
@@ -68,23 +69,11 @@ The usage report ignores `base_path` while `CHRONICLE_USAGE_FILE` is set. To go 
 The report is empty, and the export stops with an error, when no usage data is found. Check that:
 
 - `base_path` is correct.
-- Your account can read the files. On Connect, it must be in the `posit-chronicle` group. On Workbench, it must be in the group that owns the files.
+- Your account can read the files. If it cannot, [export the data](#export-the-data-then-open-the-report) with an account that can.
 - Chronicle has been collecting data for at least 30 hours.
 - The data comes from Connect or Workbench 2026.06.0 or later.
 
 If S3 denies access, you see an AWS error instead. Check the credentials and the bucket permissions.
-
-### Export on a schedule
-
-This crontab line exports the data at 08:00 on the second day of each month, when the data for the previous month is complete:
-
-```text
-0 8 2 * * /path/to/Rscript -e 'chronicle.reports::chronicle_usage_export("/path/to/chronicle-usage.json", base_path = "/var/lib/posit-chronicle/data")'
-```
-
-- Use the full path to `Rscript`, because cron often does not search the folder where R is installed. To find it, run `file.path(R.home("bin"), "Rscript")` in the R installation that has the package.
-- Run the job as an account that can read the data and has the package installed.
-- Each run replaces the file. A failed run leaves the old file in place, so check the date of the file or the output of the job.
 
 ## Installation
 
