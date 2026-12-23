@@ -1,5 +1,6 @@
 # chronicle.reports (development version)
 
+* Added `chronicle_usage_export()`, which writes the usage report's JSON file in one step, for example from a scheduled job. It stops with an error, and writes no file, when it finds no data.
 * Extended the `usage` report to include the servers running each day (a min-to-max band and a median per product ID), counted from Chronicle's heartbeats. Each product's servers card only appears when there is heartbeat data for it. This daily server count is included in the downloadable JSON file as well.
 * `chronicle_usage_data()` now returns a `servers` table alongside the monthly summaries.
 * `chronicle_sample_data()` now includes Connect and Workbench heartbeats (with an outage, a brief extra server and a churn day) for the servers chart.
